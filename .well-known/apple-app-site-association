@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["TEAMID.com.teamojakgyo.ojakgyo"],
+        "appIDs": ["QPURQ484K2.com.ojakgyo.app"],
         "components": [
           { "/": "/invite*", "comment": "Couple invite link: /invite?code=XXXXXX" }
         ]

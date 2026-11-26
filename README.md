@@ -16,7 +16,7 @@
 1. GitHub에 `teamojakgyo.github.io` 레포를 **public**으로 만들어요 (Organization 이름과 같아야 `https://teamojakgyo.github.io/` 루트로 배포돼요).
 2. 이 폴더 파일을 그대로 `main` 브랜치 루트에 올려요.
 3. 레포 Settings → Pages → Source: Deploy from a branch, Branch: `main` / `/ (root)` → Save.
-4. Team ID 채우기: `.well-known/apple-app-site-association`의 `"TEAMID.com.teamojakgyo.ojakgyo"`에서 `TEAMID`를 Apple Developer Team ID(10자)로 바꿔요. 앱 쪽은 iOS 레포 xcconfig 한 곳에서 같은 값으로 바꿔요. Bundle ID가 바뀌면 여기도 같이 바꿔요.
+4. Team ID: `.well-known/apple-app-site-association`의 appIDs는 Team ID `QPURQ484K2`로 채워져 있어요 (`"QPURQ484K2.com.ojakgyo.app"`). 앱 쪽 iOS 레포 xcconfig 한 곳과 같은 값이에요. Team ID나 Bundle ID가 바뀌면 여기도 같이 바꿔요.
 5. 앱에 Associated Domains 추가: `applinks:teamojakgyo.github.io`.
 
 ## 확인
