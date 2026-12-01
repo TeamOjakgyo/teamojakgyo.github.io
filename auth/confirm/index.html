@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>오작교 이메일 확인</title>
+<style>
+  :root { --fg: #1c1c1e; --sub: #6e6e73; --bg: #f2f2f7; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #f2f2f7; --sub: #a1a1a6; --bg: #000000; --card: #1c1c1e; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    display: flex; justify-content: center; padding: 48px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: var(--sub); font-size: 15px; line-height: 1.5; margin: 0 0 20px; }
+  .card { background: var(--card); border-radius: 16px; padding: 24px 16px; margin-bottom: 16px; }
+  .card p { margin: 0; }
+  .card h2 { font-size: 17px; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>오작교 이메일 확인</h1>
+  <p>이 링크는 <b>오작교 앱</b>에서 열어 주세요.</p>
+
+  <section class="card">
+    <h2>앱이 열리지 않나요?</h2>
+    <p>메일에 있는 <b>6자리 코드</b>를 앱의 이메일 확인 화면에 입력해 주세요.</p>
+  </section>
+
+  <section class="card">
+    <h2>아직 앱이 없나요?</h2>
+    <p>앱을 설치한 뒤 메일의 6자리 코드를 입력해 주세요. (설치 링크 준비 중)</p>
+  </section>
+</main>
+</body>
+</html>

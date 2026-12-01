@@ -7,8 +7,9 @@
 | 파일 | 역할 |
 | --- | --- |
 | `.nojekyll` | Jekyll 끄기. 안 끄면 `.well-known/` 같은 점으로 시작하는 폴더가 배포에서 빠져요 |
-| `.well-known/apple-app-site-association` | iOS Universal Link. `/invite*` 경로를 앱이 열어요. 확장자 없음 |
+| `.well-known/apple-app-site-association` | iOS Universal Link. `/invite*`, `/auth/confirm*` 경로를 앱이 열어요. 확장자 없음 |
 | `.well-known/assetlinks.json` | Android App Links 자리표시 (지금은 `[]`). Android 앱 패키지명·서명 SHA-256이 정해지면 채워요 |
+| `auth/confirm/index.html` | 가입 확인 메일 링크(`/auth/confirm?token_hash=...&type=signup`)가 앱으로 안 열릴 때 보이는 페이지. 앱에서 열거나 메일의 6자리 코드를 입력하라는 안내만. 토큰 검증·표시·외부 전송·외부 스크립트 없음 |
 | `invite/index.html` | 앱이 없거나 링크가 앱으로 안 열릴 때 보이는 페이지. `code`를 크게 보여주고 복사 버튼, 설치 안내 자리. 외부 스크립트·추적 없음 |
 
 ## 세팅

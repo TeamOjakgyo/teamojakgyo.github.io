@@ -4,7 +4,8 @@
       {
         "appIDs": ["QPURQ484K2.com.ojakgyo.app"],
         "components": [
-          { "/": "/invite*", "comment": "Couple invite link: /invite?code=XXXXXX" }
+          { "/": "/invite*", "comment": "Couple invite link: /invite?code=XXXXXX" },
+          { "/": "/auth/confirm*", "comment": "Email confirm link: /auth/confirm?token_hash=...&type=signup" }
         ]
       }
     ]
