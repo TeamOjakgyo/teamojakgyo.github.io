@@ -1,0 +1,12 @@
+{
+  "email": "support@myojakgyo.com",
+  "site": "myojakgyo.com",
+  "operator": "오작교 운영자",
+  "min_age": "14",
+  "grace_days": "30",
+  "request_days": "10",
+  "notice_days": "7",
+  "notice_days_major": "30",
+  "hold_days": "30",
+  "appeal_days": "30"
+}
