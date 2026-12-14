@@ -14,7 +14,7 @@
 | `auth/confirm/index.html` | 가입 확인 메일 링크(`/auth/confirm?token_hash=...&type=signup`)가 앱으로 안 열릴 때 보이는 페이지. 앱에서 열거나 메일의 6자리 코드를 입력하라는 안내만. 토큰 검증·표시·외부 전송·외부 스크립트 없음 |
 | `invite/index.html` | 앱이 없거나 링크가 앱으로 안 열릴 때 보이는 페이지. `code`를 크게 보여주고 복사 버튼, 설치 안내 자리. 외부 스크립트·추적 없음 |
 | `index.html` | `myojakgyo.com` 첫 페이지. 약관·처리방침·운영정책·고객지원 링크 |
-| `privacy/`, `terms/`, `community-policy/` | 개인정보 처리방침·이용약관·커뮤니티 운영정책 현재판 (`/privacy` 등) + 시행일별 판 (`/privacy/2026-12-06/` 등) |
+| `privacy/`, `terms/`, `community-policy/` | 개인정보 처리방침·이용약관·커뮤니티 운영정책 현재판 (`/privacy` 등) + 시행일별 판 (`/privacy/2026-12-14/` 등) |
 | `support/index.html` | 고객지원 (`/support`). 문의, 계정 삭제(`#delete-account`, Play Console 계정 삭제 URL), 자료 저장, 글 삭제·권리 침해·아동 안전 신고 안내 |
 | `legal/` | 위 페이지와 앱 약관의 원본 (아래 "약관 페이지") |
 | `scripts/build_legal_pages.py` | `legal/` 원본으로 위 페이지와 앱 약관을 만드는 스크립트 |
@@ -55,7 +55,7 @@ python3 scripts/build_legal_pages.py --app-out <ojakgyo-ios>/Ojakgyo/Resources/L
 - 현재판은 `/terms/`와 `/terms/<시행일>/` 두 곳에 같은 내용으로 나가요. 페이지 아래 "버전 기록"에 판마다 시행일과 적용 기간(다음 판 시행 전날까지)이 자동으로 붙어요.
 - 문서를 바꿔 새 시행일로 낼 때: 지금 원본을 `legal/archive/<문서>-<지금 시행일>.md`로 복사한 뒤 원본을 고치고 부칙 날짜를 새 시행일로 바꿔서 다시 만들어요. 지난 판 페이지에는 "지난 버전이에요" 안내와 적용 기간이 붙어요. 운영정책 archive는 `consent.md` 통째로 둬도 돼요 (`③`만 써요). 파일 이름 날짜와 부칙 날짜가 다르거나, archive 판이 현재판보다 새로우면 스크립트가 멈춰요.
 - 지난 판 원본은 지우지 않아요 (처리방침 11절 "이전 처리방침과 버전별 적용 기간은 myojakgyo.com/privacy에서 볼 수 있다").
-- 시행일은 지금 임시(2026-12-06)예요. 출시 전에 출시일로 바꿔요 (출시 전 수정은 archive 없이 날짜만 바꾸고, 원본이 없어진 옛 날짜 폴더는 스크립트 경고를 보고 지움). 법률 상담 뒤 `[확인 필요]`를 채우고 다시 만들어요.
+- 시행일은 2026-12-14(출시일)로 확정했어요 (출시 전 수정은 archive 없이 날짜만 바꾸고, 원본이 없어진 옛 날짜 폴더는 스크립트 경고를 보고 지움). 법률 상담 뒤 `[확인 필요]`를 채우고 다시 만들어요.
 - 앱 약관 문서 버전은 서버 약관 버전과 같이 올려요 (`ojakgyo-ios` `TermsDocumentVersions.shown`, 서버 `private.terms_versions()`).
 
 ## 도메인·DNS
