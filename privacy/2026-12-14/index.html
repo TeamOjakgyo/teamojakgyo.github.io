@@ -68,6 +68,7 @@
 <main>
 <header class="site"><a href="/"><img src="/assets/logo.png" alt="오작교"></a></header>
 <h1>개인정보 처리방침</h1>
+<p class="notice"><span data-until="2027-01-22">지금 적용 중인 버전이에요. 적용 기간: 2026년 12월 14일 ~ 2027년 1월 21일. <a href="/privacy">새 버전 보기</a></span><span data-from="2027-01-22" hidden>지난 버전이에요. 적용 기간: 2026년 12월 14일 ~ 2027년 1월 21일. <a href="/privacy">현재 버전 보기</a></span></p>
 <p class="toc-title">목차</p>
 <ol class="toc" style="list-style: none; padding-left: 16px">
 <li><a href="#s1">1. 처리 목적과 항목</a></li>
@@ -348,10 +349,18 @@
 <section class="versions">
 <h2 id="versions">버전 기록</h2>
 <ul>
-<li><a href="/privacy/2026-12-14/"><strong>2026년 12월 14일 시행</strong></a> · 2026년 12월 14일부터 (현재)</li>
+<li><a href="/privacy/2027-01-22/">2027년 1월 22일 시행</a> · 2027년 1월 22일부터 <span data-until="2027-01-22">(시행 예정)</span><span data-from="2027-01-22" hidden>(현재)</span></li>
+<li><a href="/privacy/2026-12-14/"><strong>2026년 12월 14일 시행</strong></a> · 2026년 12월 14일 ~ 2027년 1월 21일</li>
 </ul>
 </section>
 <footer><a href="/privacy">개인정보 처리방침</a> · <a href="/terms">이용약관</a> · <a href="/community-policy">커뮤니티 운영정책</a> · <a href="/support">고객지원</a><br>오작교 운영자 · <a href="mailto:support@myojakgyo.com">support@myojakgyo.com</a></footer>
 </main>
+<script>
+(function () {
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  document.querySelectorAll('[data-until]').forEach(function (e) { e.hidden = today >= e.dataset.until; });
+  document.querySelectorAll('[data-from]').forEach(function (e) { e.hidden = today < e.dataset.from; });
+})();
+</script>
 </body>
 </html>

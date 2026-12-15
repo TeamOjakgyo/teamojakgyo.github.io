@@ -297,6 +297,16 @@ PAGES = [
 ]
 
 
+DATE_SWITCH = """<script>
+(function () {
+  var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  document.querySelectorAll('[data-until]').forEach(function (e) { e.hidden = today >= e.dataset.until; });
+  document.querySelectorAll('[data-from]').forEach(function (e) { e.hidden = today < e.dataset.from; });
+})();
+</script>
+"""
+
+
 def page(title, body, values, home=False):
     nav = '<header class="site"><a href="/"><img src="/assets/logo.png" alt="오작교"></a></header>\n'
     foot_links = ' · '.join(f'<a href="{p}">{t}</a>' for p, t in PAGES)
@@ -319,7 +329,7 @@ def page(title, body, values, home=False):
 {nav}{body}
 <footer>{foot_links}<br>{html.escape(values['operator'])} · <a href="mailto:{values['email']}">{values['email']}</a></footer>
 </main>
-</body>
+{DATE_SWITCH if 'data-until="' in body else ''}</body>
 </html>
 """
 
@@ -333,11 +343,13 @@ def legal_page(title, md, values, toc=False, before='', after=''):
 # ---------- versions ----------
 
 DOCS = [
-    # slug, title, app file, toc
-    ('privacy', '개인정보 처리방침', 'legal-privacy-policy.md', True),
-    ('terms', '이용약관', 'legal-terms.md', True),
-    ('community-policy', '커뮤니티 운영정책', 'legal-community-policy.md', False),
+    # slug, title, app file, toc, noun (banner: "이 <noun>은 ...")
+    ('privacy', '개인정보 처리방침', 'legal-privacy-policy.md', True, '방침'),
+    ('terms', '이용약관', 'legal-terms.md', True, '약관'),
+    ('community-policy', '커뮤니티 운영정책', 'legal-community-policy.md', False, '운영정책'),
 ]
+UNDATED = '[시행일 미정]'
+KST = datetime.timezone(datetime.timedelta(hours=9))
 EFFECTIVE = re.compile(r'(\d{4})년 (\d{1,2})월 (\d{1,2})일부터 시행')
 
 
@@ -348,8 +360,22 @@ def effective_date(md, name):
     return datetime.date(*map(int, found[0]))
 
 
+def current_date(md, name):
+    """The current version may still be undated ('[시행일 미정]' in 부칙) until the notice day: None."""
+    if not EFFECTIVE.findall(md) and UNDATED in md:
+        return None
+    return effective_date(md, name)
+
+
 def korean(d):
     return f'{d.year}년 {d.month}월 {d.day}일'
+
+
+def by_date(date, before, after, today):
+    """Text that switches on a date (KST) without a rebuild: before it `before`, from it `after`."""
+    d = date.isoformat()
+    hide_before, hide_after = (' hidden', '') if today >= date else ('', ' hidden')
+    return f'<span data-until="{d}"{hide_before}>{before}</span><span data-from="{d}"{hide_after}>{after}</span>'
 
 
 def archive_versions(src, slug, values):
@@ -370,39 +396,71 @@ def archive_versions(src, slug, values):
     return out
 
 
-def period(versions, i):
+def period(versions, i, today):
     start = versions[i][0]
+    if start is None:
+        return '시행일 미정'
     if i + 1 == len(versions):
+        return f'{korean(start)}부터 ' + ('(현재)' if today >= start else by_date(start, '(시행 예정)', '(현재)', today))
+    following = versions[i + 1][0]
+    if following is None:
         return f'{korean(start)}부터 (현재)'
-    return f'{korean(start)} ~ {korean(versions[i + 1][0] - datetime.timedelta(days=1))}'
+    return f'{korean(start)} ~ {korean(following - datetime.timedelta(days=1))}'
 
 
-def versions_html(slug, versions, shown):
+def version_path(slug, versions, i):
+    date = versions[i][0]
+    return f'/{slug}/' if date is None else f'/{slug}/{date.isoformat()}/'
+
+
+def versions_html(slug, versions, shown, today):
     items = []
     for i in reversed(range(len(versions))):
         date = versions[i][0]
-        label = f'{korean(date)} 시행'
+        label = '새 버전' if date is None else f'{korean(date)} 시행'
         if i == shown:
             label = f'<strong>{label}</strong>'
-        items.append(f'<li><a href="/{slug}/{date.isoformat()}/">{label}</a> · {period(versions, i)}</li>')
+        items.append(f'<li><a href="{version_path(slug, versions, i)}">{label}</a> · {period(versions, i, today)}</li>')
     return ('\n<section class="versions">\n<h2 id="versions">버전 기록</h2>\n<ul>\n'
             + '\n'.join(items) + '\n</ul>\n</section>')
 
 
-def legal_pages(src, docs, values):
+def upcoming_notice(slug, noun, versions, today):
+    """Current version not in force yet: say from when, and that the previous one applies until then."""
+    date = versions[-1][0]
+    if date is None or len(versions) < 2 or today >= date:
+        return ''
+    previous = version_path(slug, versions, len(versions) - 2)
+    return (f'<p class="notice" data-until="{date.isoformat()}">이 {noun}은 {korean(date)}부터 시행합니다. '
+            f'그 전까지는 <a href="{previous}">이전 {noun}</a>이 적용됩니다.</p>\n')
+
+
+def archived_notice(slug, versions, i, today):
+    following = versions[i + 1][0]
+    current = f'<a href="/{slug}">새 버전 보기</a>'
+    applies = f'적용 기간: {period(versions, i, today)}.'
+    if following is None:
+        return f'<p class="notice">지금 적용 중인 버전이에요. {applies} {current}</p>\n'
+    past = f'지난 버전이에요. {applies} <a href="/{slug}">현재 버전 보기</a>'
+    if i + 2 == len(versions):
+        return f'<p class="notice">' + by_date(following, f'지금 적용 중인 버전이에요. {applies} {current}', past, today) + '</p>\n'
+    return f'<p class="notice">{past}</p>\n'
+
+
+def legal_pages(src, docs, values, today):
     pages = {}
-    for slug, title, app_name, toc in DOCS:
+    for slug, title, app_name, toc, noun in DOCS:
         current = docs[app_name]
-        versions = archive_versions(src, slug, values) + [(effective_date(current, slug), current)]
-        dates = [d for d, _ in versions]
-        if len(set(dates)) != len(dates) or dates != sorted(dates):
-            sys.exit(f'{slug}: archive versions must be older than the current version ({dates[-1]})')
+        versions = archive_versions(src, slug, values) + [(current_date(current, slug), current)]
+        dates = [d for d, _ in versions if d is not None]
+        if len(set(dates)) != len(dates) or dates != sorted(dates) or (versions[-1][0] is None and len(versions) == 1):
+            sys.exit(f'{slug}: archive versions must be older than the current version ({versions[-1][0]})')
         for i, (date, md) in enumerate(versions):
             latest = i + 1 == len(versions)
-            before = '' if latest else (f'<p class="notice">지난 버전이에요. 적용 기간: {period(versions, i)}. '
-                                        f'<a href="/{slug}">현재 버전 보기</a></p>\n')
-            text = legal_page(title, md, values, toc=toc, before=before, after=versions_html(slug, versions, i))
-            pages[f'{slug}/{date.isoformat()}/index.html'] = text
+            before = upcoming_notice(slug, noun, versions, today) if latest else archived_notice(slug, versions, i, today)
+            text = legal_page(title, md, values, toc=toc, before=before, after=versions_html(slug, versions, i, today))
+            if date is not None:
+                pages[f'{slug}/{date.isoformat()}/index.html'] = text
             if latest:
                 pages[f'{slug}/index.html'] = text
     return pages
@@ -435,7 +493,7 @@ def main():
     web = opts.get('--web-out', ROOT)
     values = json.loads((src / 'values.json').read_text(encoding='utf-8'))
     docs = split_documents(src, values)
-    targets = legal_pages(src, docs, values)
+    targets = legal_pages(src, docs, values, datetime.datetime.now(KST).date())
     targets['support/index.html'] = support_page(src, values)
     targets['index.html'] = index_page(values)
     ids = {}
