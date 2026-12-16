@@ -1,83 +1,802 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="preload" as="image" href="/assets/globe/nyc.webp" type="image/webp">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F6FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
+<title>오작교 - 서로의 하루가 닿는 곳</title>
+<meta name="description" content="롱디 커플의 날씨·일정·사진·매일 질문. 상대가 지내는 도시의 현지 시각과 날씨, 함께 보는 캘린더, 오늘의 질문과 편지를 한 앱에서.">
+<link rel="canonical" href="https://myojakgyo.com/">
+<meta name="apple-itunes-app" content="app-id=6843871669">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오작교">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://myojakgyo.com/">
+<meta property="og:title" content="오작교 - 서로의 하루가 닿는 곳">
+<meta property="og:description" content="롱디 커플의 날씨·일정·사진·매일 질문">
+<meta property="og:image" content="https://myojakgyo.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="오작교 로고와 '서로의 하루가 닿는 곳'">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="오작교 - 서로의 하루가 닿는 곳">
+<meta name="twitter:description" content="롱디 커플의 날씨·일정·사진·매일 질문">
+<meta name="twitter:image" content="https://myojakgyo.com/assets/og.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<title>오작교</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "오작교",
+  "alternateName": "오작교 - 서로의 하루가 닿는 곳",
+  "description": "롱디 커플의 날씨·일정·사진·매일 질문",
+  "operatingSystem": "iOS 17.0 이상",
+  "applicationCategory": "LifestyleApplication",
+  "inLanguage": "ko",
+  "url": "https://myojakgyo.com/",
+  "installUrl": "https://apps.apple.com/kr/app/id6843871669",
+  "image": "https://myojakgyo.com/assets/brand/app-icon.png"
+}
+</script>
 <style>
-  :root { --fg: #1c1c1e; --sub: #6e6e73; --bg: #ffffff; --line: #d1d1d6; --accent: #007aff;
-          --mark-bg: #fff3b0; --mark-fg: #5c4400; --code: #f2f2f7; --logo-filter: none; }
-  @media (prefers-color-scheme: dark) {
-    :root { --fg: #f2f2f7; --sub: #a1a1a6; --bg: #000000; --line: #38383a; --accent: #0a84ff;
-            --mark-bg: #4a3b00; --mark-fg: #ffe17a; --code: #2c2c2e; --logo-filter: invert(1); }
+:root {
+  --bg: #F4F6FA; --surface: #FFFFFF; --fill: #EEF0F4; --fill2: #E3E6EC;
+  --fg: #1C1C1E; --sub: #67676C; --faint: #67676C; --line: rgba(60,60,67,.16);
+  --brand: #22324D; --ink: #22324D; --accent: #22324D;
+  --btn: #111114; --btn-fg: #FFFFFF;
+  --me: #FF7A00; --me-text: #C2410C; --you: #3038F5; --me-soft: #FFF1E3; --you-soft: #ECEDFF;
+  --card-dark: #22324D; --card-dark-2: #18243A;
+  --shadow: 0 1px 2px rgba(20,30,50,.06), 0 8px 24px rgba(20,30,50,.08);
+  --r: 22px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B0F17; --surface: #1C1C1E; --fill: #2C2C2E; --fill2: #3A3A3C;
+    --fg: #F2F2F7; --sub: #A1A1A6; --faint: #8E8E93; --line: rgba(84,84,88,.55);
+    --ink: #F4F6FA; --accent: #AFC3E8;
+    --btn: #F4F6FA; --btn-fg: #111114;
+    --me-soft: #3A2410; --you-soft: #181B48;
+    --card-dark: #22324D; --card-dark-2: #131C2D;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
   }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    font-size: 16px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere;
-    padding: 24px 20px calc(40px + env(safe-area-inset-bottom));
-  }
-  main { max-width: 1200px; margin: 0 auto; }
-  header.site { margin: 0 0 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-  header.site a { display: inline-block; line-height: 0; }
-  header.site img { height: 44px; width: auto; filter: var(--logo-filter); }
-  h1 { font-size: 26px; line-height: 1.3; margin: 0 0 8px; }
-  h2 { font-size: 20px; line-height: 1.4; margin: 36px 0 10px; scroll-margin-top: 16px; }
-  h3 { font-size: 17px; margin: 24px 0 8px; }
-  p { margin: 0 0 12px; }
-  ol, ul { margin: 0 0 12px; padding-left: 1.5em; }
-  li { margin: 4px 0; }
-  li > ol, li > ul { margin: 4px 0; }
-  hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
-  a { color: var(--accent); }
-  article a, .meta, footer, footer a, .sub { color: var(--sub); }
-  .meta { font-size: 14px; }
-  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code);
-         padding: 1px 5px; border-radius: 4px; }
-  mark.ph { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; padding: 0 3px; font-weight: 600; }
-  .table { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 16px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.6; }
-  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--line);
-           min-width: 8.5em; overflow-wrap: anywhere; }
-  td:last-child, th:last-child { min-width: 11em; }
-  th { font-weight: 700; }
-  .toc-title { font-weight: 600; margin-top: 20px; }
-  ol.toc { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0 12px 2em; }
-  ol.toc a { text-decoration: none; }
-  .card { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; margin: 0 0 16px; }
-  .links { list-style: none; padding: 0; margin: 0; }
-  .links li { margin: 0; border-bottom: 1px solid var(--line); }
-  .links li:last-child { border-bottom: 0; }
-  .links a { display: block; padding: 14px 0; text-decoration: none; color: var(--fg); }
-  .links a::after { content: "›"; float: right; color: var(--sub); }
-  footer { font-size: 13px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; }
-  .notice { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 15px; }
-  .versions { font-size: 14px; color: var(--sub); }
-  .versions a { color: var(--sub); }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 17px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mark { display: inline-block; width: 1.4em; aspect-ratio: 140 / 100; background: var(--ink);
+  -webkit-mask: url(/assets/brand/symbol.svg) center / contain no-repeat; mask: url(/assets/brand/symbol.svg) center / contain no-repeat; }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); border-bottom: 1px solid transparent; }
+.top.scrolled { border-bottom-color: var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 18px; color: var(--ink); }
+.brand .mark { width: 36px; }
+
+/* buttons */
+.store { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 26px;
+  border-radius: 999px; background: var(--btn); color: var(--btn-fg); text-decoration: none; font-weight: 700; font-size: 17px; white-space: nowrap; }
+.store:focus-visible, .chip:focus-visible, .act:focus-visible, .day:focus-visible, summary:focus-visible, .ans:focus-visible, .todo:focus-visible { outline: 3px solid var(--you); outline-offset: 2px; }
+.store.sm { min-height: 36px; padding: 0 16px; font-size: 15px; }
+.store svg { width: 18px; height: 18px; }
+.soon { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--sub); font-size: 15px; white-space: nowrap; }
+
+/* hero */
+.hero { padding: 56px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; align-items: center; }
+@media (min-width: 900px) { .hero { padding: 88px 0 72px; } .hero .wrap { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+.appline { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; font-weight: 700; font-size: 18px; color: var(--ink); }
+.appline img { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 0 0 1px var(--line); }
+.hero h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; color: var(--ink); }
+.hero .lead { font-size: clamp(18px, 2.3vw, 21px); color: var(--sub); margin: 0 0 28px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); max-width: 480px; width: 100%; justify-self: center; }
+.duo > div { padding: 22px 20px 20px; min-height: 190px; display: flex; flex-direction: column; }
+.duo .mine { background: #FFFFFF; color: #1C1C1E; }
+.duo .yours { background: #1C1C1E; color: #F2F2F7; }
+@media (prefers-color-scheme: dark) { .duo .mine { background: #2C2C2E; color: #F2F2F7; } .duo .yours { background: #F2F2F7; color: #1C1C1E; } }
+.duo .city { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.duo .city.me { color: var(--me-text); } .duo .city.you { color: #8FA3FF; }
+@media (prefers-color-scheme: dark) { .duo .yours .city.you { color: #3550D8; } .duo .mine .city.me { color: var(--me); } }
+.duo .t { margin-top: auto; font-size: clamp(30px, 6vw, 40px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.duo .t small { font-size: .45em; font-weight: 600; margin-right: 4px; }
+.duo .d { font-size: 13px; opacity: .6; margin-top: 10px; }
+.caption { font-size: 13px; color: var(--faint); text-align: center; margin: 12px 0 0; }
+
+/* sections */
+section.f { padding: 64px 0; }
+@media (min-width: 900px) { section.f { padding: 96px 0; } }
+.f .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: center; }
+@media (min-width: 900px) { .f .wrap.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; } .f .wrap.two.flip > :first-child { order: 2; } }
+.eyebrow { font-size: 15px; font-weight: 700; color: var(--accent); margin: 0 0 8px; }
+.f h2 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 18px; color: var(--ink); }
+.pts { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.pts li { position: relative; padding-left: 18px; color: var(--sub); }
+.pts li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }
+.pts b { color: var(--fg); font-weight: 600; }
+.demo { width: 100%; max-width: 480px; justify-self: center; }
+.ex { display: inline-block; font-size: 12px; font-weight: 600; color: var(--sub); background: var(--fill); border-radius: 6px; padding: 2px 7px; }
+.panel { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; }
+.alt { background: var(--surface); }
+.alt .panel { background: var(--bg); box-shadow: none; }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.chips .grp { width: 100%; font-size: 13px; color: var(--faint); margin: 4px 0 -2px; }
+.chip { border: 0; background: var(--fill); color: var(--fg); border-radius: 999px; padding: 7px 14px; font-size: 15px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--btn); color: var(--btn-fg); font-weight: 600; }
+
+/* app UI (앱 화면을 흉내 낸 부분: 앱 토큰) */
+.appui { --a-bg: #FFFFFF; --a-ink: #000000; --a-on: #FFFFFF; --a-fill: #EDEDF1; --a-sep: #E2E2E7; --a-sec: #6C6C70; --a-ter: #A9A9AF;
+  --a-me: #FF7A00; --a-you: #3038F5; --a-me-tint: #FFF1E3; --a-you-tint: #ECEDFF; --a-iconbox: #000000;
+  --fg: var(--a-ink); --sub: var(--a-sec); --faint: var(--a-ter); --fill: var(--a-fill); --fill2: var(--a-fill); --line: var(--a-sep);
+  --btn: var(--a-ink); --btn-fg: var(--a-on); --me: var(--a-me); --you: var(--a-you); --me-soft: var(--a-me-tint); --you-soft: var(--a-you-tint);
+  background: var(--a-bg); color: var(--a-ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; line-height: 1.25; }
+@media (prefers-color-scheme: dark) { .appui { --a-bg: #000000; --a-ink: #FFFFFF; --a-on: #000000; --a-fill: #2C2C2E; --a-sep: #38383A; --a-sec: #98989F; --a-ter: #636368;
+  --a-me-tint: #3A2410; --a-you-tint: #181B48; --a-iconbox: #3A3A3C; } }
+.panel.appui, .alt .panel.appui { background: var(--a-bg); }
+.appscreen { border-radius: 24px; padding: 16px; margin-top: 4px; }
+@media (max-width: 759px) { #now .panel { padding-inline: 0; } #now .appscreen { padding-inline: 0; } #now .chips, #now .caption { padding-inline: 18px; } }
+.t-title { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 0; }
+.t-sec { font-size: 15px; color: var(--a-sec); }
+.avt { position: relative; display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; vertical-align: middle; }
+.avt svg { display: block; width: 100%; height: 100%; }
+.avt.me { background: var(--a-me); } .avt.you { background: var(--a-you); }
+.avt.s20 { width: 20px; height: 20px; } .avt.s40 { width: 40px; height: 40px; }
+.avt.pair { width: auto; background: none; overflow: visible; }
+.avt.pair .avt { box-shadow: 0 0 0 2px var(--a-fill); } .avt.pair .avt + .avt { margin-left: -8px; }
+.ap-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.cap-ink { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--a-ink); color: var(--a-on); font-size: 17px; font-weight: 700; white-space: nowrap; }
+.hero-card { position: relative; overflow: hidden; border-radius: 24px; color: #fff; min-height: 250px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; background: #22324D; isolation: isolate; }
+.hero-card .bd { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(10,16,30,0) 0, rgba(10,16,30,0) 45%, rgba(10,16,30,.8) 100%), url(/assets/home-sample-photo.webp) center / cover; }
+.glass { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #fff; background: rgba(18,18,22,.42); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); max-width: 100%; }
+.glass .avt { position: relative; overflow: visible; } .glass .avt svg { border-radius: 50%; }
+.glass .dot { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--a-me); }
+.hc-text { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 12px; text-shadow: 0 0 2px rgba(0,0,0,.25); }
+.hc-text::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; bottom: -16px; top: -48px; background: linear-gradient(to bottom, rgba(10,16,30,0), rgba(10,16,30,.5) 48px); }
+.hc-clock { min-width: 0; display: grid; gap: 4px; }
+.hc-sub { font-size: 15px; color: rgba(255,255,255,.9); }
+.hc-time { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hc-time .p { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+.hc-time .n { font-size: 48px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }
+.hc-st { display: flex; align-items: baseline; gap: 4px; font-size: 17px; font-weight: 700; }
+.hc-st svg { width: 15px; height: 15px; align-self: center; }
+.hc-wx { flex: none; max-width: 100%; display: grid; gap: 2px; justify-items: end; }
+.hc-wx.stacked { justify-items: start; }
+.hc-wx .tp { display: flex; align-items: center; gap: 4px; font-size: 29px; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hc-wx .tp svg { width: 29px; height: 29px; }
+.hc-wx .wd { display: flex; align-items: center; gap: 6px; font-size: 15px; color: rgba(255,255,255,.75); }
+.hc-wx.stacked .wd > span:first-child { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hc-wx .pp { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.22); color: #fff; }
+.hc-wx .pp svg { width: 11px; height: 11px; }
+.me-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.me-row .tx { flex: 1; min-width: 0; }
+.me-row .l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 17px; font-weight: 700; }
+.me-row .l1 > :first-child { white-space: nowrap; }
+.me-row .wxs { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 17px; font-weight: 400; color: var(--a-sec); } .me-row .wxs svg { display: block; }
+.me-row .wx-d, .me-row .wx-l { display: none; }
+.me-row .wx-d .wxs, .me-row .wx-l .wxs { font-size: 15px; }
+.me-row[data-wx="detail"] .wx-t, .me-row[data-wx="line"] .wx-t { display: none; }
+.me-row[data-wx="detail"] .wx-d { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
+.me-row[data-wx="detail"] .l2 { white-space: nowrap; }
+.me-row[data-wx="line"] .wx-l { display: flex; }
+.me-row .l2 { font-size: 15px; color: var(--a-sec); } .me-row .l2 u { color: var(--a-ink); }
+.rb { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--a-fill); }
+.rb svg { width: 20px; height: 20px; } .rb.heart { color: #E8546B; } .rb.cam { background: var(--a-ink); color: var(--a-on); }
+@media (prefers-color-scheme: dark) { .rb.heart { color: #EC7386; } }
+.rbs { display: flex; gap: 10px; }
+
+/* nudge */
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.act { border: 0; border-radius: 16px; background: var(--fill); padding: 14px 6px 12px; cursor: pointer; display: grid; justify-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.act svg { width: 26px; height: 26px; }
+.act:active { transform: scale(.97); }
+.phone { position: relative; margin: 0 auto; width: min(100%, 300px); aspect-ratio: 9 / 16.5; border-radius: 44px; padding: 10px; background: #1C1C1E; box-shadow: var(--shadow); }
+@media (prefers-color-scheme: dark) { .phone { box-shadow: 0 0 0 1px rgba(255,255,255,.16), var(--shadow); } }
+.screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 80% at 20% 10%, #4A6FA5 0%, transparent 60%), radial-gradient(120% 90% at 90% 100%, #7B5EA7 0%, transparent 55%), #22324D; }
+.screen .island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 92px; height: 26px; border-radius: 20px; background: #000; }
+.screen .ld { text-align: center; margin-top: 48px; font-size: 15px; font-weight: 600; opacity: .85; }
+.screen .lt { text-align: center; font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.screen .lc { text-align: center; font-size: 12px; opacity: .7; margin-top: 4px; }
+.stack { position: absolute; left: 10px; right: 10px; top: 168px; display: grid; gap: 8px; }
+.noti { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: start; padding: 11px 12px; border-radius: 18px;
+  background: rgba(245,245,250,.78); color: #1C1C1E; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); font-size: 13px; line-height: 1.35;
+  animation: drop .5s cubic-bezier(.2,.9,.3,1.2) both; }
+.noti img { width: 34px; height: 34px; border-radius: 8px; }
+.noti b { display: block; font-size: 14px; }
+.noti .sub2 { font-weight: 600; }
+.noti .when { font-size: 12px; color: #6E6E73; }
+.noti .ph { width: 34px; height: 34px; border-radius: 6px; background: linear-gradient(135deg, #F6B26B, #E86F8B 60%, #7B5EA7); }
+.noti p { margin: 0; white-space: pre-line; }
+@keyframes drop { from { opacity: 0; transform: translateY(-24px) scale(.96); } to { opacity: 1; transform: none; } }
+.hint { position: absolute; bottom: 26px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .7; }
+
+/* calendar */
+.grid7 { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; row-gap: 0; isolation: isolate; }
+.grid7 .wd { font-size: 13px; font-weight: 700; color: var(--a-ter); padding: 0 0 8px; }
+.day { position: relative; border: 0; background: none; padding: 0; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--a-ink); }
+.day .n { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.day.today .n { font-weight: 700; box-shadow: inset 0 0 0 2px var(--a-ink); }
+.day[aria-pressed="true"]:not(.today) .n { background: var(--a-fill); font-weight: 700; }
+.day.trip { color: var(--a-on); font-weight: 700; }
+.day.trip::before { content: ""; position: absolute; top: 2.5px; height: 40px; left: 0; right: 0; background: var(--a-ink); z-index: -1; }
+.day.trip.first::before { left: 2px; border-radius: 20px 0 0 20px; } .day.trip.last::before { right: 2px; border-radius: 0 20px 20px 0; }
+.day.trip.first.last::before { border-radius: 20px; }
+.day.trip.today .n { box-shadow: inset 0 0 0 2px var(--a-on); }
+.day.trip[aria-pressed="true"]:not(.today) .n { background: var(--a-on); color: var(--a-ink); }
+.day .dots { display: flex; justify-content: center; gap: 2px; height: 5px; }
+.day .dots i { width: 5px; height: 5px; border-radius: 50%; }
+.dots .me { background: var(--a-me); } .dots .you { background: var(--a-you); }
+.agenda { border-top: 1px solid var(--a-sep); margin-top: 12px; padding-top: 16px; min-height: 112px; }
+.ag-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.ag-h h4 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.ev-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 44px; }
+.ev-row .tx { min-width: 0; } .ev-row .tt { font-size: 17px; font-weight: 700; } .ev-row .dt { font-size: 13px; color: var(--a-sec); }
+.ev-row .tm { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; } .ev-row .tm b { display: block; font-size: 17px; } .ev-row .tm span { font-size: 13px; color: var(--a-sec); }
+.ibox { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--a-iconbox); color: #fff; }
+.ibox svg { width: 18px; height: 18px; }
+.empty { color: var(--a-sec); font-size: 15px; margin: 0; padding: 8px 0; }
+.flight { margin-top: 14px; }
+.flight-card { background: #22324D; color: #fff; border-radius: 24px; padding: 20px 16px; }
+.fl-head { display: flex; align-items: center; gap: 8px; font-size: 15px; margin-bottom: 20px; }
+.flight .codes { display: flex; align-items: center; gap: 8px; }
+.flight .code { flex: none; text-align: center; font-size: 46px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+.flight .code small { display: block; font-size: 13px; font-weight: 400; color: rgba(255,255,255,.6); margin-top: 4px; letter-spacing: 0; }
+.flight svg.route { color: #fff; flex: 1; min-width: 40px; height: 60px; display: block; overflow: visible; }
+.flight .route path { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.flight .route path.done { stroke: #fff; stroke-dasharray: none; }
+.flight .fs { text-align: center; font-size: 15px; color: rgba(255,255,255,.75); margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+/* us */
+.dist { --s: calc((100cqw + 32px) / 400); container-type: inline-size; border-radius: 24px; background: #000; color: #fff; padding: 16px 16px 24px; max-width: 400px; margin-inline: auto; }
+.dist #globe-pins { position: absolute; inset: 0; }
+@media (prefers-color-scheme: dark) { .dist { box-shadow: 0 0 0 1px rgba(84,84,88,.55); } }
+.dist .hd { margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: calc(var(--s) * 15); font-weight: 700; }
+.dist .hd span { font-size: calc(var(--s) * 13); color: #98989F; font-weight: 400; }
+.dist .gl { container-type: inline-size; position: relative; margin: 0 -16px; aspect-ratio: 252 / 150; overflow: hidden; }
+.dist .gl img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dist .pin { position: absolute; width: 8.5cqw; height: 8.5cqw; transform: translate(-50%, -50%); }
+.dist .pin .av { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: max(1.5px, .625cqw) solid #fff; box-sizing: border-box; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+.dist .pin .av svg { display: block; width: 100%; height: 100%; }
+.dist .pin .nm { position: absolute; white-space: nowrap; font-size: clamp(10px, 3.25cqw, 13px); font-weight: 700; line-height: 1.25; padding: 2px 8px; border-radius: 999px; background: rgba(18,18,22,.42); color: #fff; }
+.dist .pin.below .nm { top: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+.dist .pin.leading .nm { right: calc(100% + 4px); top: 50%; transform: translateY(-50%); }
+.dist .pin.trailing .nm { left: calc(100% + 4px); top: 50%; transform: translateY(-50%); }
+.dist .info { padding-top: 4px; }
+.dist .from { font-size: calc(var(--s) * 13); color: #98989F; margin-bottom: 2px; }
+.dist .km { font-size: calc(var(--s) * 58); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dist .km small { font-size: calc(var(--s) * 20); font-weight: 800; letter-spacing: -0.02em; margin-left: 8px; color: #98989F; }
+.dist .stats { display: flex; gap: 24px; align-items: flex-start; margin-top: 16px; padding-top: 16px; border-top: 1px solid #38383A; }
+.dist .stats > div { min-width: 0; }
+.dist .stats b { display: block; font-size: calc(var(--s) * 20); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dist .stats span { display: block; font-size: calc(var(--s) * 13); color: #98989F; margin-top: 2px; }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.mini .panel { padding: 14px; }
+.mini h4 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+.todo { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; background: none; padding: 5px 0; text-align: left; font-size: 15px; cursor: pointer; color: var(--a-ink); }
+.todo i { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--faint); display: grid; place-items: center; }
+.todo[aria-pressed="true"] i { background: var(--btn); box-shadow: none; }
+.todo[aria-pressed="true"] i::after { content: ""; width: 8px; height: 4px; border: solid var(--btn-fg); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px,-1px); }
+.todo[aria-pressed="true"] span { color: var(--faint); text-decoration: line-through; }
+.bar { height: 8px; border-radius: 4px; background: var(--fill2); overflow: hidden; margin: 10px 0 6px; }
+.bar i { display: block; height: 100%; width: 62%; background: var(--fg); border-radius: 4px; }
+.mini .n { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mini .s { font-size: 13px; color: var(--sub); }
+
+/* daily */
+.qcard { background: var(--a-fill); border-radius: 24px; padding: 16px; display: grid; gap: 12px; }
+.qh { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; color: var(--a-sec); }
+.qh .lbl { display: inline-flex; align-items: center; gap: 4px; } .qh svg { width: 17px; height: 17px; }
+.qb { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.qline { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
+.qline .tr { margin-left: auto; font-size: 15px; font-weight: 400; color: var(--a-sec); }
+.qans { font-size: 17px; line-height: 1.35; }
+.qlock { position: relative; display: grid; place-items: center; min-height: 28px; }
+.qlock::before { content: ""; position: absolute; inset: 0; border-radius: 999px; background: var(--a-ter); filter: blur(6px); opacity: .35; }
+.qlock span { position: relative; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; }
+.qlock svg { width: 14px; height: 14px; }
+.capbtn { border: 0; width: 100%; min-height: 50px; border-radius: 999px; background: var(--a-ink); color: var(--a-on); font-size: 17px; font-weight: 700; cursor: pointer; }
+.capbtn:disabled { opacity: .35; cursor: default; }
+.qarea { width: 100%; min-height: 84px; resize: none; border: 0; border-radius: 12px; padding: 10px 12px; background: var(--a-bg); color: var(--a-ink); font: inherit; font-size: 17px; line-height: 1.35; }
+.qarea::placeholder { color: var(--a-ter); }
+.qcnt { text-align: right; font-size: 13px; color: var(--a-ter); margin-top: -6px; }
+.qnote { font-size: 15px; color: var(--a-sec); }
+.reveal-in { animation: pop .45s ease-out both; }
+@keyframes pop { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+.linkbtn { border: 0; background: none; color: var(--accent); font-size: 14px; cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.tile { min-width: 0; min-height: 132px; border-radius: 24px; background: var(--tc, #2E3D5C); color: #fff; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+.tile svg { width: 20px; height: 20px; color: rgba(255,255,255,.75); flex: none; }
+.tile b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.tile small { display: block; font-size: 13px; color: rgba(255,255,255,.75); margin-top: 4px; }
+.tile.muted { background: var(--a-fill); color: var(--a-ink); } .tile.muted svg { color: var(--a-ter); } .tile.muted small { color: var(--a-sec); }
+
+/* widgets */
+.wall { border-radius: 32px; padding: 18px; background: radial-gradient(100% 70% at 0% 0%, #6F8FC7, transparent 60%), radial-gradient(90% 80% at 100% 100%, #9B7BC4, transparent 60%), #2B3A5A; display: grid; gap: 14px; }
+.wrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.wg { border-radius: 22px; overflow: hidden; aspect-ratio: 1; }
+.wg.med { grid-column: 1 / -1; aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; }
+.wg.med > div { padding: 14px; display: flex; flex-direction: column; min-height: 140px; }
+.wg .c1 { background: #fff; color: #1C1C1E; } .wg .c2 { background: #1C1C1E; color: #fff; }
+.wg .wc { font-size: 13px; font-weight: 600; display: flex; gap: 4px; align-items: center; }
+.wg .wc.me { color: var(--me-text); } .wg .wc.you { color: #8FA3FF; }
+.wg .wt { margin-top: auto; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.wg .wt small { font-size: 13px; margin-right: 3px; }
+.wg .wd2 { font-size: 11px; opacity: .55; margin-top: 6px; }
+.wg.photo { background: linear-gradient(140deg, #F7C59F, #E7839A 50%, #6C5BA8); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; font-size: 13px; font-weight: 600; }
+.wg.photo span { font-weight: 400; opacity: .85; }
+.wg.next { background: #fff; color: #1C1C1E; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
+.wg.next b { font-size: 36px; line-height: 1.1; }
+.wg.next span { font-size: 13px; color: #6E6E73; }
+.wlbl { font-size: 12px; color: rgba(255,255,255,.85); text-align: center; margin-top: -8px; }
+.lockscr { border-radius: 32px; padding: 18px 20px 22px; background: linear-gradient(180deg, #1B2740, #3C4F78); color: #fff; margin-top: 14px; }
+.lockscr .ldate { text-align: center; font-size: 15px; opacity: .85; font-weight: 600; }
+.lockscr .ltime { text-align: center; font-size: 72px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.lockscr .lw { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; }
+.lockscr .inl { font-size: 14px; opacity: .9; }
+.lockscr .inl b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.circ { flex: none; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; text-align: center; line-height: 1.1; }
+.circ b { font-size: 18px; } .circ span { font-size: 11px; display: block; opacity: .8; }
+
+/* me + community */
+.pair { display: grid; gap: 16px; }
+@media (min-width: 760px) { .pair { grid-template-columns: 1fr 1fr; } }
+.pair .panel { padding: 24px; }
+.pair h3 { margin: 0 0 8px; font-size: 22px; color: var(--ink); }
+.pair p { margin: 0; color: var(--sub); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 16px 8px; margin-top: 18px; }
+.badge { display: grid; justify-items: center; text-align: center; gap: 4px; }
+.badge i { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--t), var(--b)); color: var(--ic); }
+.badge svg { width: 28px; height: 28px; }
+.badge b { font-size: 15px; font-weight: 700; color: var(--fg); margin-top: 4px; line-height: 1.25; }
+.badge span { font-size: 13px; color: var(--faint); }
+.tiles.c { margin-top: 16px; }
+.tiles.c .tile { --tc: #22324D; min-height: 132px; }
+
+/* screens */
+.shots { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 20px 24px; margin: 0 auto; max-width: 1160px; scrollbar-width: thin; }
+.shots figure { flex: none; width: 260px; margin: 0; scroll-snap-align: center; }
+.shots img { display: block; border-radius: 22px; width: 100%; height: auto; aspect-ratio: 600 / 1305; background: var(--fill); box-shadow: var(--shadow); }
+.head h2 { margin-bottom: 8px; }
+.head .lead2 { color: var(--sub); margin: 0; max-width: 560px; }
+
+/* steps */
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; counter-reset: s; }
+@media (min-width: 760px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.steps li { background: var(--surface); border-radius: var(--r); padding: 22px; box-shadow: var(--shadow); counter-increment: s; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--btn); color: var(--btn-fg); font-weight: 700; margin-bottom: 12px; }
+.steps b { display: block; font-size: 19px; margin-bottom: 4px; }
+.steps span { color: var(--sub); font-size: 16px; }
+
+/* faq */
+.faq { width: 100%; max-width: 760px; margin: 0; }
+.faq details { width: 100%; border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 32px 18px 0; font-weight: 600; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; border: solid var(--sub); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+.faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.faq p { margin: 0 0 18px; color: var(--sub); }
+.faq a { color: var(--accent); }
+
+/* cta + footer */
+.end { text-align: center; padding: 80px 0 64px; }
+.end .mark { width: 84px; margin-bottom: 12px; }
+.end h2 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 8px; color: var(--ink); }
+.end p { color: var(--sub); margin: 0 0 24px; }
+.end .ctas { justify-content: center; }
+footer { border-top: 1px solid var(--line); padding: 24px 0 calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--sub); line-height: 1.8; }
+footer a { color: var(--sub); }
+.dock { display: none; }
+@media (max-width: 759px) {
+  .top .store { display: none; }
+  .dock { display: flex; position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); transition: transform .3s, opacity .3s; }
+  .dock .store { width: 100%; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .dock.hide { transform: translateY(140%); opacity: 0; pointer-events: none; }
+  footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+/* reveal */
+.js .rv { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.js .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .rv { opacity: 1; transform: none; transition: none; }
+  .noti, .reveal-in { animation: none; }
+  .faq summary::after, .dock { transition: none; }
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#FFC53D"/><g stroke="#FFC53D" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path fill="#D7DCE5" d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9.5 4.75 4.75 0 0 1 17.75 19z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path fill="#D7DCE5" d="M7 15a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 5.5 4.75 4.75 0 0 1 17.75 15z"/><g stroke="#6FB3FF" stroke-width="2" stroke-linecap="round"><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></g></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path fill="#D7DCE5" d="M7 15a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 5.5 4.75 4.75 0 0 1 17.75 15z"/><g fill="#fff"><circle cx="8" cy="19" r="1.3"/><circle cx="12" cy="21" r="1.3"/><circle cx="16" cy="19" r="1.3"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></symbol>
+  <symbol id="i-umb" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-10 10h9v7a1.5 1.5 0 0 1-3 0 1 1 0 0 0-2 0 3.5 3.5 0 0 0 7 0v-7h9A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3.5 7.4 5.5H4.5A2.5 2.5 0 0 0 2 8v10a2.5 2.5 0 0 0 2.5 2.5h15A2.5 2.5 0 0 0 22 18V8a2.5 2.5 0 0 0-2.5-2.5h-2.9L15 3.5zM12 8.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 15.5v-2L13.5 9V3.5a1.5 1.5 0 0 0-3 0V9l-8 4.5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V7.5a5 5 0 0 1 10 0V10h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7.5a3 3 0 0 0-6 0z"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a7 7 0 0 0-7 7h3a4 4 0 1 1 5.6 3.7c-1.3.6-2.6 1.7-2.6 3.8v.5h3v-.5c0-.6.3-.9.9-1.2A7 7 0 0 0 12 3zm-1.5 16h3v3h-3z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 9h-3a15 15 0 0 0-1.3-5.6A8 8 0 0 1 18.9 11zM12 4c.9 1.3 1.8 3.7 2 7h-4c.2-3.3 1.1-5.7 2-7zM9.4 5.4A15 15 0 0 0 8.1 11h-3a8 8 0 0 1 4.3-5.6zM5.1 13h3a15 15 0 0 0 1.3 5.6A8 8 0 0 1 5.1 13zM12 20c-.9-1.3-1.8-3.7-2-7h4c-.2 3.3-1.1 5.7-2 7zm2.6-1.4a15 15 0 0 0 1.3-5.6h3a8 8 0 0 1-4.3 5.6z"/></symbol>
+  <symbol id="i-avw" viewBox="0 0 100 100"><rect x="22" y="22" width="56" height="60" rx="27" fill="#3B2A20"/><ellipse cx="50" cy="100" rx="40" ry="25" fill="#fff" fill-opacity=".92"/><circle cx="50" cy="46" r="20" fill="#F5CBA7"/><path d="M27 43a23 23 0 0 1 46 0z" fill="#3B2A20"/></symbol>
+  <symbol id="i-avm" viewBox="0 0 100 100"><ellipse cx="50" cy="100" rx="40" ry="25" fill="#fff" fill-opacity=".92"/><circle cx="50" cy="46" r="20" fill="#F5CBA7"/><path d="M28 41a22 22 0 0 1 44 0z" fill="#3B2A20"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 2.5 2.8 10.3c-.8.3-.8 1.4 0 1.7l5.6 2.2 2.2 5.6c.3.8 1.4.8 1.7 0z"/></symbol>
+  <symbol id="i-moon-o" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-heart-o" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20.5s-7.3-4.5-9.3-9C1.3 8.4 3.2 5 6.7 5c2 0 3.5 1 5.3 3 1.8-2 3.3-3 5.3-3 3.5 0 5.4 3.400 4 6.500-2 4.500-9.300 9-9.300 9z"/></symbol>
+  <symbol id="i-cam-o" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8.5 5 7.200 7H4.500A2.500 2.500 0 0 0 2 9.500v8A2.500 2.500 0 0 0 4.500 20h15a2.500 2.500 0 0 0 2.500-2.500v-8A2.500 2.500 0 0 0 19.500 7h-2.700L15.500 5zM12 9.500a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" d="M4 4.500h16v11H11l-4.500 4v-4H4z"/></symbol>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="오작교 홈"><span class="mark" aria-hidden="true"></span>오작교</a>
+    <a class="store sm" href="https://apps.apple.com/kr/app/id6843871669">App Store에서 받기</a>
+  </div>
+</header>
+
 <main>
-<header class="site"><a href="/"><img src="/assets/logo.png" alt="오작교"></a></header>
-<h1>오작교</h1>
-<p class="sub">떨어져 지내는 커플이 서로의 도시와 시간을 함께 보는 롱디 커플 앱이에요.</p>
-<div class="card">
-<ul class="links">
-<li><a href="/privacy">개인정보 처리방침</a></li>
-<li><a href="/terms">이용약관</a></li>
-<li><a href="/community-policy">커뮤니티 운영정책</a></li>
-<li><a href="/support">고객지원</a></li>
-</ul>
-</div>
-<footer><a href="/privacy">개인정보 처리방침</a> · <a href="/terms">이용약관</a> · <a href="/community-policy">커뮤니티 운영정책</a> · <a href="/support">고객지원</a><br>오작교 운영자 · <a href="mailto:support@myojakgyo.com">support@myojakgyo.com</a></footer>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div>
+      <p class="appline"><img src="/assets/brand/app-icon.png" width="44" height="44" alt="">오작교</p>
+      <h1 id="hero-title">서로의 하루가<br>닿는 곳</h1>
+      <p class="lead">롱디 커플의 날씨·일정·사진·매일 질문</p>
+      <div class="ctas" id="hero-cta">
+        <a class="store" href="https://apps.apple.com/kr/app/id6843871669">App Store에서 받기</a>
+        <span class="soon">Android 준비 중</span>
+      </div>
+    </div>
+    <div>
+      <div class="duo" role="img" aria-label="서울과 상대 도시의 지금 시각">
+        <div class="mine">
+          <div class="city me"><span data-wx-icon="home"></span>서울</div>
+          <div class="t" data-clock="home"></div>
+          <div class="d" data-date="home"></div>
+        </div>
+        <div class="yours">
+          <div class="city you"><span data-wx-icon="city"></span><span data-city-name></span></div>
+          <div class="t" data-clock="city"></div>
+          <div class="d" data-date="city"></div>
+        </div>
+      </div>
+      <p class="caption">지금 시각이에요 · 날씨는 예시</p>
+    </div>
+  </div>
+</section>
+
+<section class="f" id="now" aria-labelledby="now-title">
+  <div class="wrap two">
+    <div class="rv">
+      <h2 id="now-title">지금 상대는 어떨까</h2>
+      <ul class="pts">
+        <li>홈에서 상대가 지내는 도시의 <b>현지 시각, 날씨, 지금 상태</b>를 바로 봐요.</li>
+        <li><b>수면 시간과 상태</b>를 알려 두면, 지금 연락해도 되는지 알 수 있어요.</li>
+      </ul>
+    </div>
+    <div class="demo rv">
+      <div class="panel">
+        <div class="chips" role="group" aria-label="상대 도시 고르기" id="city-chips"></div>
+        <div class="appui appscreen">
+          <div class="ap-head">
+            <div><h3 class="t-title">하늘과 별</h3><div class="t-sec" id="hd-sub"></div></div>
+            <span class="cap-ink" id="hd-cap"></span>
+          </div>
+          <!-- home-sample-photo.webp: Unsplash License, dewang, https://unsplash.com/photos/ESEnXckWlLY -->
+          <div class="hero-card">
+            <div class="bd" aria-hidden="true"></div>
+            <div><span class="glass"><span class="avt s20 you"><svg aria-hidden="true"><use href="#i-avm"/></svg><i class="dot"></i></span>별이 보낸 사진, 5시간 전</span></div>
+            <div class="hc-text">
+              <div class="hc-clock">
+                <div class="hc-sub" data-city-topic></div>
+                <div class="hc-time" data-clock-app="city"></div>
+                <div class="hc-st" data-status></div>
+              </div>
+              <div class="hc-wx"><div class="tp"><span data-wx-icon="city"></span><span data-wx-temp></span></div><div class="wd"><span data-wx-word></span><span class="pp"><svg aria-hidden="true"><use href="#i-send"/></svg></span></div></div>
+            </div>
+          </div>
+          <div class="me-row">
+            <span class="avt s40 me"><svg aria-hidden="true"><use href="#i-avw"/></svg></span>
+            <div class="tx"><div class="l1"><span>서울 <span data-clock-plain="home"></span></span><span class="wxs wx-t"><span data-wx-icon="home"></span><span data-wx-temp="home"></span></span></div><div class="l2">나, <u>상태 설정</u><span class="wx-d"><span aria-hidden="true">·</span><span class="wxs"><span data-wx-icon="home"></span><span data-wx-temp="home"></span></span></span></div><div class="l2 wx-l"><span class="wxs"><span data-wx-icon="home"></span><span data-wx-temp="home"></span></span></div></div>
+            <div class="rbs" aria-hidden="true"><span class="rb heart"><svg><use href="#i-heart-o"/></svg></span><span class="rb cam"><svg><use href="#i-cam-o"/></svg></span></div>
+          </div>
+        </div>
+        <p class="caption" style="text-align:left">시각은 지금 기준, 날씨와 상태는 <span class="ex">예시</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="f alt" id="send" aria-labelledby="send-title">
+  <div class="wrap two flip">
+    <div class="rv">
+      <h2 id="send-title">마음 보내기</h2>
+      <ul class="pts">
+        <li><b>생각나</b>: 한마디 메모와 함께 상대에게 알림을 보내요. 원하는 시각에 예약도 돼요.</li>
+        <li><b>날씨 보내기</b>: 상대 쪽 날씨를 보고 "우산 챙겨요" 같은 마음을 보내요.</li>
+        <li><b>사진 보내기</b>: 찍은 사진을 바로 보내고, 주고받은 사진을 모아 봐요.</li>
+      </ul>
+      <div class="acts" role="group" aria-label="보내 보기">
+        <button class="act" type="button" data-send="nudge"><svg aria-hidden="true" style="color:#E5484D"><use href="#i-heart"/></svg>생각나</button>
+        <button class="act" type="button" data-send="weather"><svg aria-hidden="true" style="color:var(--you)"><use href="#i-umb"/></svg>날씨 보내기</button>
+        <button class="act" type="button" data-send="photo"><svg aria-hidden="true"><use href="#i-cam"/></svg>사진 보내기</button>
+      </div>
+    </div>
+    <div class="demo rv">
+      <div class="phone" aria-label="별의 잠금화면 예시" role="group">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="ld" data-date="city"></div>
+          <div class="lt" data-clock-short="city"></div>
+          <div class="lc"><span data-city-name></span> · 별의 잠금화면 예시</div>
+          <div class="stack" id="stack"></div>
+          <div class="hint" id="stack-hint">버튼을 눌러 보세요</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="f" id="plan" aria-labelledby="plan-title">
+  <div class="wrap two">
+    <div class="rv">
+      <h2 id="plan-title">함께하는 일정</h2>
+      <ul class="pts">
+        <li>두 사람의 일정을 <b>한 캘린더</b>에서 보고, <b>하루 보기</b>에서 서로의 시간을 나란히 비교해요.</li>
+        <li>다음 데이트를 등록하면 <b>D-day</b>를 홈과 우리 탭에서 보여줘요. 우리 탭에서는 함께한 날 수와 데이트 횟수도 봐요.</li>
+        <li>데이트에 <b>항공편</b>을 붙이면 비행 상태를 둘이 같이 봐요. 한국 공항 출·도착편은 불러올 수 있고, 해외 쪽 시각은 직접 입력해요.</li>
+      </ul>
+    </div>
+    <div class="demo rv">
+      <div class="panel appui">
+        <div class="ap-head" style="align-items:center;margin-bottom:16px"><h3 class="t-title" id="cal-title" style="font-size:34px"></h3><span class="cap-ink" id="dday"></span></div>
+        <div class="grid7" id="cal" role="group" aria-label="날짜 고르기"></div>
+        <div class="agenda" id="agenda"></div>
+        <p class="caption">일정·데이트 기간 <span class="ex">예시</span></p>
+      </div>
+      <div class="panel flight" id="flight" style="padding:0;background:none;box-shadow:none">
+        <div class="flight-card">
+          <div class="fl-head"><span class="avt me"><svg aria-hidden="true"><use href="#i-avw"/></svg></span><span id="f-head"></span></div>
+          <div class="codes">
+            <div class="code"><span id="f-from"></span><small id="f-from-c"></small></div>
+            <svg class="route" viewBox="0 0 200 60" aria-hidden="true">
+              <path id="f-path" d="M2 52 Q100 -22 198 52"/>
+              <path id="f-done" class="done" d="M2 52 Q100 -22 198 52"/>
+              <g id="f-plane"><svg x="-10" y="-10" width="20" height="20"><use href="#i-plane"/></svg></g>
+            </svg>
+            <div class="code"><span id="f-to"></span><small data-city-name></small></div>
+          </div>
+          <div class="fs" id="f-status"></div>
+        </div>
+        <p class="caption">데이트 항공편 <span class="ex">예시</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="f alt" id="us" aria-labelledby="us-title">
+  <div class="wrap two flip">
+    <div class="rv">
+      <h2 id="us-title">우리 탭</h2>
+      <ul class="pts">
+        <li>두 사람의 사진 또는 두 도시가 놓인 지도를 보고, <b>둘 사이 거리</b>를 오작교 카드 이미지로 저장하거나 공유해요.</li>
+        <li>만나면 할 일(<b>버킷리스트</b>)과 <b>저금통</b>을 함께 기록하며 다음 데이트를 준비해요.</li>
+      </ul>
+    </div>
+    <div class="demo rv">
+      <div class="dist">
+        <div class="hd">하늘과 별 <span>46일째</span></div>
+        <div class="gl" aria-hidden="true">
+          <img id="globe-img" src="/assets/globe/nyc.webp" width="756" height="450" alt="" decoding="async">
+          <div id="globe-pins"></div>
+        </div>
+        <div class="info">
+          <div class="from">서울에서 <span data-city-name></span>까지</div>
+          <div class="km"><span id="km"></span><small>km</small></div>
+        </div>
+        <div class="stats">
+          <div><b id="st-km"></b><span>만나러 간 거리</span></div>
+          <div><b id="st-lap"></b><span>지구 둘레로</span></div>
+          <div><b>1번</b><span>데이트</span></div>
+        </div>
+      </div>
+      <div class="mini">
+        <div class="panel appui">
+          <h4>만나면 할 일</h4>
+          <button class="todo" type="button" aria-pressed="true"><i></i><span>같이 장보기</span></button>
+          <button class="todo" type="button" aria-pressed="false"><i></i><span>야경 보러 가기</span></button>
+          <button class="todo" type="button" aria-pressed="false"><i></i><span>사진관 가기</span></button>
+        </div>
+        <div class="panel appui">
+          <h4>저금통</h4>
+          <div class="n">62%</div>
+          <div class="bar" aria-hidden="true"><i></i></div>
+          <div class="s">다음 데이트 비행기표</div>
+        </div>
+      </div>
+      <p class="caption">거리는 고른 도시 기준 · 통계, 할 일, 저금통은 <span class="ex">예시</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="f" id="daily" aria-labelledby="daily-title">
+  <div class="wrap two">
+    <div class="rv">
+      <h2 id="daily-title">매일</h2>
+      <ul class="pts">
+        <li><b>오늘의 질문</b>: 둘 다 답하면 서로의 답이 공개돼요. 지난 질문은 문답집에 모여요.</li>
+        <li><b>이럴 때 열어봐</b>: 정해 둔 날짜에 열 수 있는 편지를 써 두고, 상대는 그날 열어 봐요.</li>
+      </ul>
+    </div>
+    <div class="demo rv">
+      <div class="panel appui q" id="q">
+        <div class="qcard">
+          <div class="qh"><span class="lbl"><svg aria-hidden="true"><use href="#i-bubble"/></svg>오늘의 질문</span><span>3번째 ›</span></div>
+          <div class="qb">하루 동안 투명인간이 된다면 뭘 해볼래?</div>
+          <div id="q-body" style="display:grid;gap:12px"></div>
+        </div>
+        <button class="linkbtn" type="button" id="q-reset" hidden>다시 해보기</button>
+      </div>
+      <div class="panel appui" style="margin-top:14px" aria-label="이럴 때 열어봐 편지 예시">
+        <div class="tiles">
+          <div class="tile" style="--tc:#2E3D5C"><svg aria-hidden="true"><use href="#i-mail"/></svg><div><b>고마워</b></div></div>
+          <div class="tile" style="--tc:#5A3B4E"><svg aria-hidden="true"><use href="#i-mail"/></svg><div><b>잘 자</b><small>3번 열어봤어요</small></div></div>
+          <div class="tile" style="--tc:#1F2A3A"><svg aria-hidden="true"><use href="#i-mail"/></svg><div><b>퇴근길에</b></div></div>
+          <div class="tile muted"><svg aria-hidden="true"><use href="#i-lock"/></svg><div><b>보고 싶을 때</b><small id="letter-date"></small></div></div>
+        </div>
+      </div>
+      <p class="caption">오늘의 질문과 편지 <span class="ex">예시</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="f alt" id="widgets" aria-labelledby="widgets-title">
+  <div class="wrap two flip">
+    <div class="rv">
+      <h2 id="widgets-title">위젯</h2>
+      <ul class="pts">
+        <li><b>홈 화면 위젯</b>: 두 도시 시계, 받은 사진, 다음 데이트</li>
+        <li><b>잠금화면 위젯</b>: 데이트 D-day, 상대 시각</li>
+      </ul>
+    </div>
+    <div class="demo rv">
+      <div class="wall" role="img" aria-label="홈 화면 위젯 예시">
+        <div class="wrow">
+          <div class="wg photo">별<span>27분 전</span></div>
+          <div class="wg next"><span>다음 데이트</span><b data-dday></b></div>
+        </div>
+        <div class="wrow">
+          <div class="wg med">
+            <div class="c1"><div class="wc me"><span data-wx-icon="home"></span>서울</div><div class="wt" data-clock="home"></div><div class="wd2" data-date="home"></div></div>
+            <div class="c2"><div class="wc you"><span data-wx-icon="city"></span><span data-city-name></span></div><div class="wt" data-clock="city"></div><div class="wd2" data-date="city"></div></div>
+          </div>
+        </div>
+        <div class="wlbl">오작교</div>
+      </div>
+      <div class="lockscr" role="img" aria-label="잠금화면 위젯 예시">
+        <div class="ldate" data-date="home"></div>
+        <div class="ltime" data-clock-short="home"></div>
+        <div class="lw">
+          <div class="inl">별 · <span data-city-name></span><b data-clock-plain="city"></b></div>
+          <div class="circ"><div><b data-dday></b><span>데이트</span></div></div>
+        </div>
+      </div>
+      <p class="caption">홈 화면·잠금화면 위젯 <span class="ex">예시</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="f" id="more" aria-label="나 탭과 커뮤니티">
+  <div class="wrap">
+    <div class="pair">
+      <div class="panel rv">
+        <h3>나 탭</h3>
+        <p>함께한 기간과 활동을 모아 뱃지와 포인트로 보여줘요.</p>
+        <div class="badges">
+          <div class="badge" style="--t:#FFF0B3;--b:#FFE894;--ic:#706124"><i><svg aria-hidden="true"><use href="#i-heart"/></svg></i><b>만난 지 1년</b><span>Lv.2</span></div>
+          <div class="badge" style="--t:#FFD2B9;--b:#FFBFA0;--ic:#6E3E23"><i><svg aria-hidden="true"><use href="#i-plane"/></svg></i><b>데이트 1번</b><span>Lv.1</span></div>
+          <div class="badge" style="--t:#B0E3C7;--b:#8ED4AD;--ic:#1C5938"><i><svg aria-hidden="true"><use href="#i-globe"/></svg></i><b>10만 km</b><span>Lv.3</span></div>
+          <div class="badge" style="--t:#BCE3FF;--b:#9DD3FF;--ic:#224D6B"><i><svg aria-hidden="true"><use href="#i-q"/></svg></i><b>질문 500개</b><span>Lv.4</span></div>
+          <div class="badge" style="--t:#D4CBFF;--b:#C1B5FF;--ic:#3C2C8A"><i><svg aria-hidden="true"><use href="#i-mail"/></svg></i><b>편지 100통</b><span>Lv.5</span></div>
+        </div>
+        <p class="caption" style="text-align:left">뱃지 <span class="ex">예시</span></p>
+      </div>
+      <div class="panel rv">
+        <h3>커뮤니티</h3>
+        <p>같은 처지의 롱디 커플끼리 글과 댓글을 나누는 게시판이 있어요. 신고와 차단, 운영 정책을 갖추고 있어요.</p>
+        <div class="tiles c appui" style="background:none">
+          <div class="tile"><svg aria-hidden="true"><use href="#i-plane"/></svg><div><b>구간별 꿀팁</b></div></div>
+          <div class="tile"><svg aria-hidden="true"><use href="#i-bubble"/></svg><div><b>고민·졸업 후기</b><small>익명 고민 1개</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="f alt" id="screens" aria-labelledby="screens-title">
+  <div class="wrap head rv">
+    <h2 id="screens-title">앱 화면</h2>
+  </div>
+  <div class="shots" role="region" tabindex="0" aria-label="앱 화면 모음, 옆으로 넘겨 보세요">
+    <figure><img src="/assets/screens/01.webp" width="600" height="1305" loading="lazy" alt="지금 너의 하늘은: 멀리 있어도 서로의 시간과 날씨를 한눈에"></figure>
+    <figure><img src="/assets/screens/02.webp" width="600" height="1305" loading="lazy" alt="만나러 가는 길, 같이 지켜봐요: 데이트 D-day와 비행 트래커"></figure>
+    <figure><img src="/assets/screens/03.webp" width="600" height="1305" loading="lazy" alt="하루 한 질문, 둘 다 답하면 열려요: 매일 조금씩 더 알아가는 우리"></figure>
+    <figure><img src="/assets/screens/04.webp" width="600" height="1305" loading="lazy" alt="시차까지 맞춰서, 둘의 하루를 나란히: 커플 캘린더 나란히 보기"></figure>
+    <figure><img src="/assets/screens/05.webp" width="600" height="1305" loading="lazy" alt="오늘 하루를 사진 한 장으로: 주고받은 사진을 한곳에"></figure>
+    <figure><img src="/assets/screens/06.webp" width="600" height="1305" loading="lazy" alt="생각날 땐 톡, 마음은 편지로: 생각나와 이럴 때 열어봐 편지"></figure>
+    <figure><img src="/assets/screens/07.webp" width="600" height="1305" loading="lazy" alt="앱을 열지 않아도, 홈 화면에: 두 도시 시계, 받은 사진, 데이트 D-day 위젯"></figure>
+    <figure><img src="/assets/screens/08.webp" width="600" height="1305" loading="lazy" alt="같은 길을 걷는 롱디 커플들과: 롱디 커뮤니티"></figure>
+  </div>
+</section>
+
+<section class="f" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="head rv"><h2 id="start-title">시작하기</h2><p class="lead2">상대와 초대 코드로 연결하면 둘만의 공간이 열려요.</p></div>
+    <ol class="steps rv">
+      <li><b>가입</b><span>Apple, Google, 카카오 계정으로 가입해요.</span></li>
+      <li><b>초대 코드로 연결</b><span>한 사람이 초대 코드를 보내고, 상대가 입력하면 연결돼요.</span></li>
+      <li><b>도시 설정</b><span>지내는 도시를 직접 검색해서 골라요.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="f alt" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="head rv"><h2 id="faq-title">알아두세요</h2></div>
+    <div class="faq rv">
+      <details><summary>누가 가입할 수 있나요?</summary><p>만 14세 이상만 가입할 수 있어요.</p></details>
+      <details><summary>어떤 계정으로 로그인하나요?</summary><p>Apple, Google, 카카오 계정으로 해요.</p></details>
+      <details><summary>위치 권한이 필요한가요?</summary><p>기기의 위치 권한을 요청하지 않아요. 지내는 도시를 직접 검색해서 골라요.</p></details>
+      <details><summary>계정은 어떻게 삭제하나요?</summary><p>앱 안에서 계정을 삭제할 수 있어요 (나 탭 &gt; 설정 &gt; 관계와 데이터). 자세한 내용은 <a href="/support#delete-account">고객지원</a>에 있어요.</p></details>
+      <details><summary>날씨는 어디 데이터인가요?</summary><p>앱의 날씨는 Apple 날씨 데이터를 사용해요. 이 페이지의 날씨는 예시예요.</p></details>
+      <details><summary>Android도 있나요?</summary><p>준비 중이에요.</p></details>
+      <details><summary>문의는 어디로 하나요?</summary><p><a href="mailto:support@myojakgyo.com">support@myojakgyo.com</a>으로 보내 주세요.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end" aria-labelledby="end-title">
+  <div class="wrap rv">
+    <span class="mark" aria-hidden="true"></span>
+    <h2 id="end-title">서로의 하루가 닿는 곳</h2>
+    <p>롱디 커플의 날씨·일정·사진·매일 질문</p>
+    <div class="ctas" id="end-cta">
+      <a class="store" href="https://apps.apple.com/kr/app/id6843871669">App Store에서 받기</a>
+      <span class="soon">Android 준비 중</span>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap"><a href="/privacy">개인정보 처리방침</a> · <a href="/terms">이용약관</a> · <a href="/community-policy">커뮤니티 운영정책</a> · <a href="/support">고객지원</a><br>오작교 운영자 · <a href="mailto:support@myojakgyo.com">support@myojakgyo.com</a></div>
+</footer>
+
+<div class="dock" id="dock"><a class="store" href="https://apps.apple.com/kr/app/id6843871669">App Store에서 받기</a></div>
+
+<script src="/assets/home.js" defer></script>
 </body>
 </html>
