@@ -13,15 +13,16 @@
 | `.well-known/assetlinks.json` | Android App Links 자리표시 (지금은 `[]`). Android 앱 패키지명·서명 SHA-256이 정해지면 채워요 |
 | `auth/confirm/index.html` | 가입 확인 메일 링크(`/auth/confirm?token_hash=...&type=signup`)가 앱으로 안 열릴 때 보이는 페이지. 앱에서 열거나 메일의 6자리 코드를 입력하라는 안내만. 토큰 검증·표시·외부 전송·외부 스크립트 없음 |
 | `invite/index.html` | 앱이 없거나 링크가 앱으로 안 열릴 때 보이는 페이지. `code`를 크게 보여주고 복사 버튼, 설치 안내 자리. 외부 스크립트·추적 없음 |
-| `index.html` | `myojakgyo.com` 첫 페이지. 약관·처리방침·운영정책·고객지원 링크 |
+| `index.html` | `myojakgyo.com` 첫 페이지(앱 소개). 스크립트가 만들지 않고 손으로 고쳐요. 스크립트는 `assets/home.js` |
 | `privacy/`, `terms/`, `community-policy/` | 개인정보 처리방침·이용약관·커뮤니티 운영정책 현재판 (`/privacy` 등) + 시행일별 판 (`/privacy/2026-12-14/` 등) |
 | `support/index.html` | 고객지원 (`/support`). 문의, 계정 삭제(`#delete-account`, Play Console 계정 삭제 URL), 자료 저장, 글 삭제·권리 침해·아동 안전 신고 안내 |
 | `legal/` | 위 페이지와 앱 약관의 원본 (아래 "약관 페이지") |
 | `scripts/build_legal_pages.py` | `legal/` 원본으로 위 페이지와 앱 약관을 만드는 스크립트 |
+| `scripts/build_globe_cards.py`, `assets/globe/` | 첫 페이지 오작교 카드 지구본을 도시마다 미리 그리는 스크립트와 결과(webp + 핀 위치 `cards.json`). 앱 `globe-land-50m.txt`(Natural Earth 50m, public domain)와 앱 투영 수식을 그대로 옮김. `python3 scripts/build_globe_cards.py --land <ojakgyo-ios>/Ojakgyo/Resources/globe-land-50m.txt [--out DIR]` (quality 기본 90, `--out` 기본 `assets/globe`) |
 
 ## 약관 페이지
 
-`index.html`, `privacy/`, `terms/`, `community-policy/`, `support/`는 손으로 고치지 않고 `legal/` 원본에서 스크립트로 만들어요. 앱 안 약관(iOS `Ojakgyo/Resources/Legal/legal-*.md`)도 같은 원본에서 만들어서 웹과 앱 문구가 같아요. 이 레포는 public이고 모든 파일이 그대로 공개돼요. `legal/`에 내부 메모를 넣지 않아요 (메모는 PM 로컬 `tasks/`에).
+`privacy/`, `terms/`, `community-policy/`, `support/`는 손으로 고치지 않고 `legal/` 원본에서 스크립트로 만들어요. 앱 안 약관(iOS `Ojakgyo/Resources/Legal/legal-*.md`)도 같은 원본에서 만들어서 웹과 앱 문구가 같아요. 이 레포는 public이고 모든 파일이 그대로 공개돼요. `legal/`에 내부 메모를 넣지 않아요 (메모는 PM 로컬 `tasks/`에).
 
 ### 원본 (`legal/`)
 

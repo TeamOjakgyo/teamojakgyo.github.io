@@ -5,7 +5,7 @@ usage: python3 scripts/build_legal_pages.py [legal_dir] [--app-out <dir>] [--web
   legal_dir:  terms.md, privacy.md, consent.md, support.md, values.json, archive/ (default: <repo>/legal)
   --app-out:  also write legal-*.md (current versions) for the iOS bundle (Resources/Legal)
   --web-out:  where to write the pages (default: repo root)
-Writes terms/, privacy/, community-policy/ (current + /<YYYY-MM-DD>/ per version), support/ and index.html.
+Writes terms/, privacy/, community-policy/ (current + /<YYYY-MM-DD>/ per version) and support/.
 """
 import datetime
 import html
@@ -472,13 +472,6 @@ def support_page(src, values):
     return legal_page(title, clean(lines), values, toc=True)
 
 
-def index_page(values):
-    links = ''.join(f'<li><a href="{p}">{t}</a></li>\n' for p, t in PAGES)
-    body = ('<h1>오작교</h1>\n<p class="sub">떨어져 지내는 커플이 서로의 도시와 시간을 함께 보는 롱디 커플 앱이에요.</p>\n'
-            f'<div class="card">\n<ul class="links">\n{links}</ul>\n</div>')
-    return page('오작교', body, values, home=True)
-
-
 def main():
     args = sys.argv[1:]
     opts = {}
@@ -495,7 +488,6 @@ def main():
     docs = split_documents(src, values)
     targets = legal_pages(src, docs, values, datetime.datetime.now(KST).date())
     targets['support/index.html'] = support_page(src, values)
-    targets['index.html'] = index_page(values)
     ids = {}
     for rel, text in targets.items():
         ids[rel] = re.findall(r' id="([^"]+)"', text)
