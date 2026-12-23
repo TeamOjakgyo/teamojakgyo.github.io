@@ -90,8 +90,11 @@
     return Math.abs(solar - 12) < halfDay ? 'day' : 'night';
   };
 
-  const wxIcon = (c) => {
-    const id = c.wx[0] === 'sun' && phase(Date.now(), c) === 'night' ? 'moon' : c.wx[0];
+  // 두 도시 시계는 앱 위젯처럼 일출·일몰이 아니라 현지 6시·18시로 낮밤을 나눠요
+  const clockNight = (t, c) => { const { h } = wall(t, c.tz); return h >= 18 || h < 6; };
+
+  const wxIcon = (c, night) => {
+    const id = c.wx[0] === 'sun' && night ? 'moon' : c.wx[0];
     return `<svg class="i-cl" width="18" height="18" aria-hidden="true"${id === 'moon' ? ' style="color:#F2B52E"' : ''}><use href="#i-${id}"/></svg>`;
   };
 
@@ -181,7 +184,11 @@
     $$('[data-date]').forEach((el) => { el.textContent = fmt(tzOf(el.dataset.date), 'date').format(now); });
     const st = status(now);
     $$('[data-status]').forEach((el) => { el.textContent = st.text; });
-    $$('[data-wx-icon]').forEach((el) => { el.innerHTML = wxIcon(el.dataset.wxIcon === 'home' ? SEOUL : city); });
+    $$('[data-tone]').forEach((el) => { el.classList.toggle('night', clockNight(now, el.dataset.tone === 'home' ? SEOUL : city)); });
+    $$('[data-wx-icon]').forEach((el) => {
+      const c = el.dataset.wxIcon === 'home' ? SEOUL : city;
+      el.innerHTML = wxIcon(c, el.closest('.clock') ? clockNight(now, c) : phase(now, c) === 'night');
+    });
     const hs = $('#hd-sub');
     if (hs) {
       const mins = Math.abs(Math.round((offsetMs(now, city.tz) - offsetMs(now, SEOUL.tz)) / 60000));
