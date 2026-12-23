@@ -200,8 +200,15 @@ button { font: inherit; color: inherit; }
 [data-theme="classic"] .clock .yours::before { content: ""; position: absolute; left: 50%; top: 18px; bottom: 18px; width: 1px; background: rgba(120,120,128,.3); }
 [data-theme="gyeonu"] .clock .yours .t { justify-content: flex-end; }
 [data-theme="gyeonu"] .duo { box-shadow: 0 0 0 1px rgba(255,255,255,.28), 0 14px 34px rgba(10,16,40,.28); }
-[data-theme="gyeonu"] .clock .mine { background: #F8F4EA; color: #262B3B; } [data-theme="gyeonu"] .clock .mine .city { color: #626778; }
-[data-theme="gyeonu"] .clock .yours { background: var(--stars-s), linear-gradient(180deg, #2B3D69, #3F5F96); color: #fff; text-align: right; } [data-theme="gyeonu"] .clock .yours .city { color: #E3ECF7; justify-content: flex-end; }
+[data-theme="gyeonu"] .clock { --day: #F8F4EA; --day-ink: #262B3B; --day-sub: #626778; --day-line: #B9B3A2; --night-a: #24345A; --night-b: #3F5F96; --night-ink: #F6F1E4; --night-sub: #E3ECF7; }
+[data-theme="gyeonu"] .clock .tone { background: var(--day); color: var(--day-ink); --tone-sub: var(--day-sub); }
+[data-theme="gyeonu"] .clock .tone.night { background: var(--stars-s), linear-gradient(180deg, var(--night-a), var(--night-b)); color: var(--night-ink); --tone-sub: var(--night-sub); }
+[data-theme="gyeonu"] .clock .tone :is(.city, .d) { color: var(--tone-sub); opacity: 1; }
+[data-theme="gyeonu"] .clock .yours { text-align: right; } [data-theme="gyeonu"] .clock .yours .city { justify-content: flex-end; }
+[data-theme="gyeonu"] .clock .yours::before { content: ""; position: absolute; left: 50%; top: 66px; bottom: 18px; width: 1px; background: currentColor; opacity: 0; }
+[data-theme="gyeonu"] .clock :is(.mine.night + .yours.night, .mine:not(.night) + .yours:not(.night))::before { opacity: .2; }
+.arc .ln path { fill: none; stroke: var(--day-line); stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.clock :is(.mine.night ~ .arc .ln-m, .yours.night ~ .arc .ln-y) { stroke: rgba(255,255,255,.62); }
 [data-theme="gyeonu"] .clock > div { padding-top: 66px; min-height: 196px; }
 [data-theme] .clock > .arc.arc.arc { position: absolute; inset: 14px 16px auto; padding: 0; min-height: 0; height: 44px; flex-direction: row; justify-content: space-between; }
 .arc .ln { position: absolute; left: 46px; width: calc(100% - 92px); top: 14px; height: 26px; }
@@ -211,6 +218,8 @@ button { font: inherit; color: inherit; }
 .caption { font-size: 13px; color: var(--faint); text-align: center; margin: 12px 0 0; }
 [data-theme="gyeonu"] .hero .caption { color: #E3ECF7; }
 @media (prefers-color-scheme: dark) {
+  [data-theme="gyeonu"] .clock { --day: #1C2232; --day-ink: #EEF0F6; --day-sub: #A9AFBF; --day-line: #4B5570; --night-a: #0B1020; --night-b: #1F2C4C; --night-ink: #EEF0F6; --night-sub: #AEB8CF; }
+  [data-theme="gyeonu"] .clock .yours.yours::before { opacity: .2; }
   [data-theme="classic"] .clock { background: #1C1C1E; color: #FFFFFF; } [data-theme="classic"] .clock .city { color: #A1A1A8; }
 }
 
@@ -567,6 +576,7 @@ section.f { padding: 64px 0; }
 @media (max-width: 899px) { [data-theme="gyeonu"] .end { --stars: radial-gradient(circle 1.4px at 9% 34px, #fff 98%, transparent), radial-gradient(circle 1px at 30% 54px, #fff 98%, transparent), radial-gradient(circle 1.6px at 71% 28px, #FFE7A3 98%, transparent), radial-gradient(circle 1.2px at 92% 62px, #fff 98%, transparent), radial-gradient(circle 1px at 14% 122px, #FFE7A3 98%, transparent), radial-gradient(circle 1.3px at 87% 136px, #fff 98%, transparent), radial-gradient(circle 1px at 22% calc(100% - 26px), #fff 98%, transparent), radial-gradient(circle 1.2px at 80% calc(100% - 34px), #fff 98%, transparent); } }
 [data-theme="gyeonu"] .end { background: var(--stars), var(--night); color: #fff; }
 [data-theme="gyeonu"] .clock .yours { --stars-s: radial-gradient(circle 1.2px at 9% 54%, #fff 98%, transparent), radial-gradient(circle 1px at 22% 40%, #fff 98%, transparent), radial-gradient(circle 1.1px at 12% 90%, #FFE7A3 98%, transparent), radial-gradient(circle 1px at 60% 8%, #fff 98%, transparent); }
+[data-theme="gyeonu"] .clock .mine { --stars-s: radial-gradient(circle 1.2px at 91% 54%, #fff 98%, transparent), radial-gradient(circle 1px at 78% 40%, #fff 98%, transparent), radial-gradient(circle 1.1px at 88% 90%, #FFE7A3 98%, transparent), radial-gradient(circle 1px at 40% 8%, #fff 98%, transparent); }
 [data-theme="gyeonu"] .flight-card { --stars-s: radial-gradient(circle 1.2px at 62% 9%, #fff 98%, transparent), radial-gradient(circle 1.4px at 93% 12%, #FFE7A3 98%, transparent), radial-gradient(circle 1px at 80% 24%, #fff 98%, transparent), radial-gradient(circle 1px at 5% 92%, #fff 98%, transparent), radial-gradient(circle 1.2px at 95% 88%, #fff 98%, transparent); }
 [data-theme="gyeonu"] .lockscr { --stars-s: radial-gradient(circle 1.2px at 8% 12%, #fff 98%, transparent), radial-gradient(circle 1.4px at 91% 15%, #FFE7A3 98%, transparent), radial-gradient(circle 1px at 13% 42%, #fff 98%, transparent), radial-gradient(circle 1px at 87% 40%, #fff 98%, transparent), radial-gradient(circle 1.2px at 56% 90%, #fff 98%, transparent); }
 [data-theme="gyeonu"] .tiles.c .tile { --stars-s: radial-gradient(circle 1.2px at 58% 12%, #fff 98%, transparent), radial-gradient(circle 1.4px at 88% 24%, #FFE7A3 98%, transparent), radial-gradient(circle 1px at 74% 38%, #fff 98%, transparent), radial-gradient(circle 1px at 44% 30%, #fff 98%, transparent); }
@@ -656,19 +666,19 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 calc(28px + env(safe
         <img class="cp" src="/assets/gyeonu/couple-happy.webp" width="300" height="262" alt="" loading="lazy">
       </div>
       <div class="clock duo needs-js" role="img" aria-label="서울과 상대 도시의 지금 시각">
-        <div class="mine">
+        <div class="mine tone" data-tone="home">
           <span class="avt s40 jiknyeo c-only"><svg aria-hidden="true"><use href="#i-avw"/></svg></span>
           <div class="city"><span class="g-only" data-wx-icon="home"></span>서울</div>
           <div class="t" data-clock="home"></div>
           <div class="d" data-date="home"></div>
         </div>
-        <div class="yours">
+        <div class="yours tone" data-tone="city">
           <span class="avt s40 gyeonu c-only"><svg aria-hidden="true"><use href="#i-avm"/></svg></span>
           <div class="city"><span class="g-only" data-wx-icon="city"></span><span data-city-name></span></div>
           <div class="t" data-clock="city"></div>
           <div class="d" data-date="city"></div>
         </div>
-        <div class="arc g-only" aria-hidden="true"><span class="avt jiknyeo"></span><svg class="ln" viewBox="0 0 200 26" preserveAspectRatio="none"><path d="M2 3 Q100 42 198 3" fill="none" stroke="#9AA3B8" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><img class="bd-m" src="/assets/gyeonu/magpie-round-happy.webp" width="180" height="180" alt="" loading="lazy"><span class="avt gyeonu"></span></div>
+        <div class="arc g-only" aria-hidden="true"><span class="avt jiknyeo"></span><svg class="ln" viewBox="0 0 200 26" preserveAspectRatio="none"><path class="ln-m" d="M2 3 Q51 22.5 100 22.5"/><path class="ln-y" d="M198 3 Q149 22.5 100 22.5"/></svg><picture><source srcset="/assets/gyeonu/magpie-round-happy-dark.webp" media="(prefers-color-scheme: dark)"><img class="bd-m" src="/assets/gyeonu/magpie-round-happy.webp" width="180" height="180" alt="" loading="lazy"></picture><span class="avt gyeonu"></span></div>
       </div>
       <p class="caption needs-js">지금 시각이에요<span class="g-only"> · 날씨는 예시</span></p>
     </div>
@@ -898,19 +908,19 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 calc(28px + env(safe
     <div class="demo rv">
       <div class="wall" role="img" aria-label="홈 화면 위젯 예시: 두 도시 시계, 받은 사진, 다음 데이트">
         <div class="clock">
-          <div class="mine">
+          <div class="mine tone" data-tone="home">
           <span class="avt s40 jiknyeo c-only"><svg aria-hidden="true"><use href="#i-avw"/></svg></span>
           <div class="city"><span class="g-only" data-wx-icon="home"></span>서울</div>
           <div class="t" data-clock="home"></div>
           <div class="d" data-date="home"></div>
         </div>
-        <div class="yours">
+        <div class="yours tone" data-tone="city">
           <span class="avt s40 gyeonu c-only"><svg aria-hidden="true"><use href="#i-avm"/></svg></span>
           <div class="city"><span class="g-only" data-wx-icon="city"></span><span data-city-name></span></div>
           <div class="t" data-clock="city"></div>
           <div class="d" data-date="city"></div>
         </div>
-        <div class="arc g-only" aria-hidden="true"><span class="avt jiknyeo"></span><svg class="ln" viewBox="0 0 200 26" preserveAspectRatio="none"><path d="M2 3 Q100 42 198 3" fill="none" stroke="#9AA3B8" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><img class="bd-m" src="/assets/gyeonu/magpie-round-happy.webp" width="180" height="180" alt="" loading="lazy"><span class="avt gyeonu"></span></div>
+        <div class="arc g-only" aria-hidden="true"><span class="avt jiknyeo"></span><svg class="ln" viewBox="0 0 200 26" preserveAspectRatio="none"><path class="ln-m" d="M2 3 Q51 22.5 100 22.5"/><path class="ln-y" d="M198 3 Q149 22.5 100 22.5"/></svg><picture><source srcset="/assets/gyeonu/magpie-round-happy-dark.webp" media="(prefers-color-scheme: dark)"><img class="bd-m" src="/assets/gyeonu/magpie-round-happy.webp" width="180" height="180" alt="" loading="lazy"></picture><span class="avt gyeonu"></span></div>
         </div>
         <div class="wrow">
           <div class="wg photo"><img src="/assets/home-sample-photo.webp" width="1000" height="1500" alt="" loading="lazy"><span class="glass g-only"><span class="avt s20 gyeonu"></span>27분 전</span><span class="c-only"><span data-city-name></span> · 27분 전</span></div>
