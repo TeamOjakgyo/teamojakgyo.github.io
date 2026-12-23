@@ -41,7 +41,7 @@ PIN = 34.0
 LABEL_GAP = 4.0
 LABEL_H = 20.0
 # 13pt bold 이름표 폭(글자 + 좌우 8pt). Korean glyph = 1em
-LABEL_W = {"me": 13 * 2 + 16, "partner": 13 + 16, "couple": 13 * 2 + 4 + 13 + 16}
+LABEL_W = {"jiknyeo": 13 * 2 + 16, "gyeonu": 13 * 2 + 16, "couple": 13 * 4 + 4 + 16}
 
 SEOUL = (37.5665, 126.978)
 
@@ -385,8 +385,8 @@ def render(city, rings, k, out_dir):
     if merged:
         pins.append(pin_info("couple", mid, None))
     else:
-        pins.append(pin_info("partner", partner, my_ref))
-        pins.append(pin_info("me", me, pa_ref))
+        pins.append(pin_info("gyeonu", partner, my_ref))
+        pins.append(pin_info("jiknyeo", me, pa_ref))
     pins = [p for p in pins if p]
     return {"merged": merged, "pins": pins, "radius": round(R / IMG_W, 4)}
 
