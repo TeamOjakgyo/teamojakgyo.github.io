@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F4F6FA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F8F4EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151A27" media="(prefers-color-scheme: dark)">
 <title>오작교 - 서로의 하루가 닿는 곳</title>
 <meta name="description" content="롱디 커플의 날씨·일정·사진·매일 질문. 상대가 지내는 도시의 현지 시각과 날씨, 함께 보는 캘린더, 오늘의 질문과 편지를 한 앱에서.">
 <link rel="canonical" href="https://myojakgyo.com/">
@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://myojakgyo.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="오작교 로고와 '서로의 하루가 닿는 곳'">
+<meta property="og:image:alt" content="오작교 앱 아이콘과 '장거리연애, 롱디 커플의 디데이·캘린더·위젯'">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="오작교 - 서로의 하루가 닿는 곳">
 <meta name="twitter:description" content="롱디 커플의 날씨·일정·사진·매일 질문">
@@ -81,8 +81,7 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.mark { display: inline-block; width: 1.4em; aspect-ratio: 140 / 100; background: var(--ink);
-  -webkit-mask: url(/assets/brand/symbol.svg) center / contain no-repeat; mask: url(/assets/brand/symbol.svg) center / contain no-repeat; }
+.mark { display: inline-block; border-radius: 22.37%; box-shadow: 0 0 0 1px var(--line); }
 
 /* header */
 .top { position: sticky; top: 0; z-index: 20; background: var(--bg); background: color-mix(in srgb, var(--bg) 82%, transparent);
@@ -90,7 +89,7 @@ button { font: inherit; color: inherit; }
 .top.scrolled { border-bottom-color: var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 18px; color: var(--ink); }
-.brand .mark { width: 36px; }
+.brand .mark { width: 32px; height: 32px; }
 
 /* buttons */
 .store { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 26px;
@@ -402,7 +401,7 @@ section.f { padding: 64px 0; }
 
 /* cta + footer */
 .end { text-align: center; padding: 80px 0 64px; }
-.end .mark { width: 84px; margin-bottom: 12px; }
+.end .mark { width: 84px; height: 84px; margin-bottom: 12px; }
 .end h2 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 8px; color: var(--ink); }
 .end p { color: var(--sub); margin: 0 0 24px; }
 .end .ctas { justify-content: center; }
@@ -453,7 +452,7 @@ footer a { color: var(--sub); }
 
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="오작교 홈"><span class="mark" aria-hidden="true"></span>오작교</a>
+    <a class="brand" href="/" aria-label="오작교 홈"><img class="mark" src="/assets/brand/app-icon.png" width="32" height="32" alt="">오작교</a>
     <a class="store sm" href="https://apps.apple.com/kr/app/id6843871669">App Store에서 받기</a>
   </div>
 </header>
@@ -780,7 +779,7 @@ footer a { color: var(--sub); }
 
 <section class="end" aria-labelledby="end-title">
   <div class="wrap rv">
-    <span class="mark" aria-hidden="true"></span>
+    <img class="mark" src="/assets/brand/app-icon.png" width="84" height="84" alt="" loading="lazy">
     <h2 id="end-title">서로의 하루가 닿는 곳</h2>
     <p>롱디 커플의 날씨·일정·사진·매일 질문</p>
     <div class="ctas" id="end-cta">
