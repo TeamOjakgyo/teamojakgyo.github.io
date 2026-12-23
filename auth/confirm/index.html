@@ -20,6 +20,7 @@
   body {
     margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere;
     display: flex; justify-content: center; padding: 48px 20px calc(24px + env(safe-area-inset-bottom));
   }
   main { width: 100%; max-width: 420px; text-align: center; }
@@ -38,11 +39,6 @@
   <section class="card">
     <h2>앱이 열리지 않나요?</h2>
     <p>메일에 있는 <b>6자리 코드</b>를 앱의 이메일 확인 화면에 입력해 주세요.</p>
-  </section>
-
-  <section class="card">
-    <h2>아직 앱이 없나요?</h2>
-    <p>앱을 설치한 뒤 메일의 6자리 코드를 입력해 주세요. (설치 링크 준비 중)</p>
   </section>
 </main>
 </body>

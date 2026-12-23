@@ -237,10 +237,10 @@ def to_html(md):
 
 STYLE = """
   :root { --fg: #1c1c1e; --sub: #6e6e73; --bg: #ffffff; --line: #d1d1d6; --accent: #007aff;
-          --mark-bg: #fff3b0; --mark-fg: #5c4400; --code: #f2f2f7; --logo-filter: none; }
+          --mark-bg: #fff3b0; --mark-fg: #5c4400; --code: #f2f2f7; }
   @media (prefers-color-scheme: dark) {
     :root { --fg: #f2f2f7; --sub: #a1a1a6; --bg: #000000; --line: #38383a; --accent: #0a84ff;
-            --mark-bg: #4a3b00; --mark-fg: #ffe17a; --code: #2c2c2e; --logo-filter: invert(1); }
+            --mark-bg: #4a3b00; --mark-fg: #ffe17a; --code: #2c2c2e; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -252,8 +252,9 @@ STYLE = """
   }
   main { max-width: 1200px; margin: 0 auto; }
   header.site { margin: 0 0 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-  header.site a { display: inline-block; line-height: 0; }
-  header.site img { height: 44px; width: auto; filter: var(--logo-filter); }
+  header.site a { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-size: 18px; font-weight: 700;
+                  line-height: 1.3; text-decoration: none; }
+  header.site img { width: 40px; height: 40px; border-radius: 22.37%; box-shadow: 0 0 0 1px var(--line); }
   h1 { font-size: 26px; line-height: 1.3; margin: 0 0 8px; }
   h2 { font-size: 20px; line-height: 1.4; margin: 36px 0 10px; scroll-margin-top: 16px; }
   h3 { font-size: 17px; margin: 24px 0 8px; }
@@ -308,7 +309,7 @@ DATE_SWITCH = """<script>
 
 
 def page(title, body, values, home=False):
-    nav = '<header class="site"><a href="/"><img src="/assets/logo.png" alt="오작교"></a></header>\n'
+    nav = '<header class="site"><a href="/"><img src="/assets/brand/app-icon-176.webp" width="40" height="40" alt="">오작교</a></header>\n'
     foot_links = ' · '.join(f'<a href="{p}">{t}</a>' for p, t in PAGES)
     return f"""<!doctype html>
 <html lang="ko">

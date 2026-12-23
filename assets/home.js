@@ -3,9 +3,9 @@
 
   const SEOUL = { name: '서울', tz: 'Asia/Seoul', lat: 37.5665, lon: 126.978, wx: ['sun', 2, '맑음'] };
   const CITIES = [
-    { id: 'nyc', name: '뉴욕', tz: 'America/New_York', lat: 40.7128, lon: -74.006, code: 'JFK', wx: ['cloud', 3, '흐림'] },
+    { id: 'nyc', name: '뉴욕', tz: 'America/New_York', lat: 40.7128, lon: -74.006, code: 'JFK', wx: ['snow', -1, '눈'] },
     { id: 'la', name: 'LA', tz: 'America/Los_Angeles', lat: 34.0522, lon: -118.2437, code: 'LAX', wx: ['sun', 18, '맑음'], batchim: false },
-    { id: 'tor', name: '토론토', tz: 'America/Toronto', lat: 43.6532, lon: -79.3832, code: 'YYZ', wx: ['snow', -4, '눈'] },
+    { id: 'tor', name: '토론토', tz: 'America/Toronto', lat: 43.6532, lon: -79.3832, code: 'YYZ', wx: ['cloud', -4, '흐림'] },
     { id: 'lon', name: '런던', tz: 'Europe/London', lat: 51.5074, lon: -0.1278, code: 'LHR', wx: ['rain', 8, '비'] },
     { id: 'par', name: '파리', tz: 'Europe/Paris', lat: 48.8566, lon: 2.3522, code: 'CDG', wx: ['cloud', 7, '흐림'] },
     { id: 'ber', name: '베를린', tz: 'Europe/Berlin', lat: 52.52, lon: 13.405, code: 'BER', wx: ['cloud', 2, '흐림'] },
@@ -20,6 +20,8 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const root = document.documentElement;
+  const isClassic = () => root.dataset.theme === 'classic';
   let city = CITIES[0];
 
   const fmts = {};
@@ -74,7 +76,24 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   };
 
-  const wxIcon = (c) => `<svg width="18" height="18" aria-hidden="true"><use href="#i-${c.wx[0]}"/></svg>`;
+  // 해 뜨고 지는 때를 태양 고도 근사식으로 구해요 (균시차 무시, 오차 약 15분)
+  const phase = (t, c) => {
+    const rad = Math.PI / 180;
+    const day = (t - Date.UTC(new Date(t).getUTCFullYear(), 0, 1)) / DAY;
+    const decl = -23.44 * Math.cos(2 * Math.PI * (day + 10) / 365) * rad;
+    const x = (Math.sin(-0.833 * rad) - Math.sin(c.lat * rad) * Math.sin(decl)) / (Math.cos(c.lat * rad) * Math.cos(decl));
+    const halfDay = Math.acos(Math.max(-1, Math.min(1, x))) / rad / 15;
+    const d = new Date(t);
+    const solar = (d.getUTCHours() + d.getUTCMinutes() / 60 + c.lon / 15 + 24) % 24;
+    if (Math.abs(solar - (12 - halfDay)) <= 0.75) return 'dawn';
+    if (Math.abs(solar - (12 + halfDay)) <= 0.75) return 'dusk';
+    return Math.abs(solar - 12) < halfDay ? 'day' : 'night';
+  };
+
+  const wxIcon = (c) => {
+    const id = c.wx[0] === 'sun' && phase(Date.now(), c) === 'night' ? 'moon' : c.wx[0];
+    return `<svg class="i-cl" width="18" height="18" aria-hidden="true"${id === 'moon' ? ' style="color:#F2B52E"' : ''}><use href="#i-${id}"/></svg>`;
+  };
 
   const status = (t) => {
     const w = wall(t, city.tz);
@@ -88,33 +107,56 @@
     return { text: '휴식' };
   };
 
-  // 앱 ViewThatFits와 같은 순서: 한 줄 -> 상태 줄 끝 -> 맨 아래 줄. 폭 판정은 실제 레이아웃을 재서 해요
-  const fitNow = () => {
-    const wx = $('#now .hc-wx'), clk = $('#now .hc-clock');
-    if (wx && clk) wx.classList.toggle('stacked', wx.offsetTop >= clk.offsetTop + clk.offsetHeight);
-    const row = $('#now .me-row');
-    if (!row) return;
-    const l1 = row.querySelector('.l1'), l2 = row.querySelector('.l2');
-    const single = () => l1.offsetHeight < l1.firstElementChild.offsetHeight * 1.5;
-    row.dataset.wx = 'title';
-    if (single()) return;
-    row.dataset.wx = 'detail';
-    if (l2.scrollWidth <= l2.clientWidth) return;
-    row.dataset.wx = 'line';
+  // 날씨 카드: [하늘 위, 하늘 아래], 언덕
+  const SKY = {
+    sun: { dawn: ['#7E8FCB', '#F5C6B4'], day: ['#8EC5EE', '#DDF1FB'], dusk: ['#5E6AAE', '#F0A48C'], night: ['#18244A', '#33467E'] },
+    cloud: { dawn: ['#8E96B8', '#E6C9C0'], day: ['#A9BED2', '#E4ECF2'], dusk: ['#6E7099', '#D3A49A'], night: ['#262E48', '#424C6C'] },
+    rain: { dawn: ['#6F7B9E', '#B9B7C4'], day: ['#7F98B4', '#C6D3DF'], dusk: ['#585C82', '#A88E96'], night: ['#1A2138', '#323C58'] },
+    snow: { dawn: ['#9AA6CC', '#EED9D6'], day: ['#BCD0E4', '#F2F6FA'], dusk: ['#7C80AE', '#E1C3C0'], night: ['#2A3558', '#4E5D86'] },
   };
-  if (window.ResizeObserver) {
-    // fitNow이 .tx 높이를 바꾸므로 폭이 그대로면 건너뛰고, 높이 변경이 같은 프레임에 다시 관찰되지 않게 다음 프레임에 맞춰요(ResizeObserver loop 오류 방지)
-    const widths = new WeakMap();
-    const ro = new ResizeObserver((entries) => {
-      let changed = false;
-      entries.forEach((en) => {
-        const w = en.contentBoxSize && en.contentBoxSize[0] ? en.contentBoxSize[0].inlineSize : en.contentRect.width;
-        if (widths.get(en.target) !== w) { widths.set(en.target, w); changed = true; }
-      });
-      if (changed) requestAnimationFrame(fitNow);
-    });
-    ['#now .hc-text', '#now .me-row .tx'].forEach((q) => { const e = $(q); if (e) ro.observe(e); });
-  }
+  const HILL = { dawn: '#E4CDB8', day: '#CFE2B4', dusk: '#CDA9A4', night: '#2C3A63' };
+  const HILL_SNOW = { dawn: '#F6EEEA', day: '#F7F9FC', dusk: '#EBDCDA', night: '#C3CCE2' };
+  const pose = (c, ph) => {
+    const h = wall(Date.now(), c.tz).h;
+    if (h >= 22 || h < 7) return 'sleep';
+    if (c.wx[0] === 'rain') return 'wet';
+    if (c.wx[0] === 'snow') return 'snow-scarf';
+    return c.wx[0] === 'sun' && ph === 'day' ? 'wave-sun' : 'base';
+  };
+  const half = (side, person, name, c) => {
+    const w = c.wx[0], ph = phase(Date.now(), c), [a, b] = SKY[w][ph];
+    const fall = w === 'rain' || w === 'snow' ? `<div class="pc ${w}"></div>` : '';
+    let art;
+    if (isClassic()) {
+      const icon = w === 'sun' && ph === 'night' ? 'moon' : w;
+      art = `<svg class="ci" aria-hidden="true"><use href="#i-${icon}"/></svg><div class="cl" style="color:${ph === 'day' ? '#1C1C1E' : '#fff'}">${name} · ${esc(c.name)}<span>${c.wx[1]}°</span></div>`;
+    } else {
+      const sky = w === 'sun' ? { day: 'sun', night: 'moon' }[ph] || 'halfsun' : w;
+      const p = pose(c, ph);
+      art = `<img class="sky" src="/assets/gyeonu/weather-${sky}.webp" alt=""><div class="hill" style="background:${(w === 'snow' ? HILL_SNOW : HILL)[ph]}"></div><img class="ch ${p}" src="/assets/gyeonu/${person}-${p}.webp" alt="">`;
+    }
+    return `<div class="half ${side} ph-${ph}" style="background:linear-gradient(${a}, ${b} 78%)">${fall}${art}</div>`;
+  };
+  let wxKey = '', wxNear = !('IntersectionObserver' in window);
+  const renderWeatherCard = () => {
+    const box = $('#wx-halves');
+    if (!box || !wxNear) return;
+    const now = Date.now();
+    const key = [root.dataset.theme, city.id, phase(now, city), phase(now, SEOUL), wall(now, city.tz).h, wall(now, SEOUL.tz).h].join();
+    if (key === wxKey) return;
+    wxKey = key;
+    const w = city.wx[0], alert = w === 'rain' || w === 'snow';
+    const asleep = pose(city, '') === 'sleep';
+    const kind = w === 'snow' ? '눈이' : '비가', care = w === 'snow' ? '따뜻하게 입으라고' : '우산 챙기라고';
+    const bub = alert && !isClassic()
+      ? `<div class="bub"><div class="b1">${asleep ? `성훈이 일어나면 ${kind} 와요` : `성훈이 있는 곳에 ${kind} 와요!`}<br>${care} 보내요</div><div class="b2">${asleep ? '성훈 시간 오전 7시에 도착해요' : '지금 보내면 바로 도착해요'}<span>보내기</span></div></div>` : '';
+    box.className = bub ? 'has-bub' : '';
+    box.innerHTML = half('l', 'gyeonu', '성훈', city) + half('r', 'jiknyeo', '지민', SEOUL) + bub;
+    const fc = $('#fc');
+    fc.hidden = !alert;
+    fc.children[1].textContent = `${city.name} ${rainText()}`;
+  };
+  const rainText = () => `오후 2–5시 ${city.wx[0] === 'snow' ? '눈 80%' : '비 61%'}`;
 
   // live clocks
   let lastMinute = -1;
@@ -138,20 +180,20 @@
     $$('[data-clock-short]').forEach((el) => { el.textContent = timeParts(now, tzOf(el.dataset.clockShort)).clock; });
     $$('[data-date]').forEach((el) => { el.textContent = fmt(tzOf(el.dataset.date), 'date').format(now); });
     const st = status(now);
-    const stEl = $('[data-status]');
-    if (stEl) stEl.innerHTML = (st.sleep ? '<svg aria-hidden="true"><use href="#i-moon-o"/></svg>' : '') + `<span>${esc(st.text)}</span>`;
+    $$('[data-status]').forEach((el) => { el.textContent = st.text; });
+    $$('[data-wx-icon]').forEach((el) => { el.innerHTML = wxIcon(el.dataset.wxIcon === 'home' ? SEOUL : city); });
     const hs = $('#hd-sub');
     if (hs) {
       const mins = Math.abs(Math.round((offsetMs(now, city.tz) - offsetMs(now, SEOUL.tz)) / 60000));
       const h = Math.floor(mins / 60), m = mins % 60;
-      const diff = mins === 0 ? '시차 없음' : m === 0 ? `시차 ${h}시간` : h === 0 ? `시차 ${m}분` : `시차 ${h}시간 ${m}분`;
-      hs.textContent = `46일째, ${diff}`;
+      const diff = mins === 0 ? '' : m === 0 ? `시차 ${h}시간` : h === 0 ? `시차 ${m}분` : `시차 ${h}시간 ${m}분`;
+      hs.textContent = [isClassic() ? '46일째' : '만난 지 46일째', diff].filter(Boolean).join(isClassic() ? ', ' : ' · ');
     }
-    fitNow();
+    renderWeatherCard();
   };
 
   let globeMeta = null;
-  const AVATAR = { me: ['#FF7A00', 'i-avw', '하늘'], partner: ['#3038F5', 'i-avm', '별'], couple: ['#EDEDF2', null, '하늘·별'] };
+  const AVATAR = { jiknyeo: ['i-avw', '지민'], gyeonu: ['i-avm', '성훈'], couple: [null, '지민·성훈'] };
   const renderGlobe = () => {
     const img = $('#globe-img');
     const box = $('#globe-pins');
@@ -163,27 +205,29 @@
     if (!img.src.endsWith(src)) img.src = src;
     const meta = globeMeta && globeMeta[city.id];
     box.innerHTML = meta ? meta.pins.map((p) => {
-      const [bg, sym, nm] = AVATAR[p.kind];
+      const [sym, nm] = AVATAR[p.kind];
       const fig = sym ? `<svg viewBox="0 0 100 100"><use href="#${sym}"/></svg>` : '';
-      return `<div class="pin ${p.side}" style="left:${p.x}%;top:${p.y}%"><span class="av" style="background:${bg}">${fig}</span><span class="nm">${nm}</span></div>`;
+      return `<div class="pin ${p.side}" style="left:${p.x}%;top:${p.y}%"><span class="av ${p.kind}">${fig}</span><span class="nm">${nm}</span></div>`;
     }).join('') : '';
   };
-  fetch('/assets/globe/cards.json').then((r) => r.json()).then((m) => { globeMeta = m; renderGlobe(); }).catch(() => {});
+  let globeAsked = false;
+  const loadGlobe = () => {
+    if (globeAsked || !isClassic()) return;
+    globeAsked = true;
+    fetch('/assets/globe/cards.json').then((r) => r.json()).then((m) => { globeMeta = m; renderGlobe(); }).catch(() => {});
+  };
+  loadGlobe();
 
   const renderCity = () => {
     $$('[data-city-name]').forEach((el) => { el.textContent = city.name; });
     $$('[data-city-topic]').forEach((el) => { el.textContent = `${josa(city, '은', '는')} 지금`; });
-    $$('[data-wx-icon]').forEach((el) => { el.innerHTML = wxIcon(el.dataset.wxIcon === 'home' ? SEOUL : city); });
     $$('[data-wx-temp]').forEach((el) => { el.textContent = `${(el.dataset.wxTemp === 'home' ? SEOUL : city).wx[1]}°`; });
-    $$('[data-wx-word]').forEach((el) => { el.textContent = city.wx[2]; });
     $$('#city-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === city.id)));
     const k = $('#km');
     if (k) k.textContent = Math.round(km(SEOUL, city)).toLocaleString('ko-KR');
     renderGlobe();
     $('#f-from').textContent = city.domestic ? 'GMP' : 'ICN';
-    $('#f-from-c').textContent = '서울';
     $('#f-to').textContent = city.code;
-    const fh = $('#f-head'); if (fh) fh.textContent = '별에게 가는 중이에요';
     flight.dur = Math.round((km(SEOUL, city) / 800 * 60 + 35) / 10) * 10;
     flight.draw();
     renderCalendar();
@@ -214,19 +258,19 @@
   // calendar (sample data relative to today, Seoul dates)
   const TRIP = [12, 15];
   const SAMPLE = [
-    { who: 'me', title: '필라테스', h: 17, d: 0 },
-    { who: 'you', title: '아침 러닝', h: 6, d: 0 },
+    { who: 'jiknyeo', title: '필라테스', h: 17, d: 0 },
+    { who: 'gyeonu', title: '아침 러닝', h: 6, d: 0 },
     { who: 'both', title: '영상통화', h: 22, d: 2 },
-    { who: 'you', title: '요가', h: 17, d: 1 },
-    { who: 'you', title: '발표', h: 10, d: 5 },
-    { who: 'me', title: '친구 저녁 약속', h: 19, d: 9 },
+    { who: 'gyeonu', title: '요가', h: 17, d: 1 },
+    { who: 'gyeonu', title: '발표', h: 10, d: 5 },
+    { who: 'jiknyeo', title: '친구 저녁 약속', h: 19, d: 9 },
   ];
   let EVENTS = {};
   const buildEvents = () => {
     const base = todayBase();
     const map = {};
     SAMPLE.forEach((e) => {
-      const tz = e.who === 'you' ? city.tz : SEOUL.tz;
+      const tz = e.who === 'gyeonu' ? city.tz : SEOUL.tz;
       const p = ymd(base + e.d * DAY);
       const inst = zoned(p.y, p.m, p.d, e.h, 0, tz);
       const w = wall(inst, SEOUL.tz);
@@ -241,7 +285,7 @@
   const todayBase = () => { const w = wall(Date.now(), SEOUL.tz); return Date.UTC(w.y, w.m - 1, w.d); };
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   const WDF = WD.map((w) => `${w}요일`);
-  const AV = { me: '<span class="avt me"><svg aria-hidden="true"><use href="#i-avw"/></svg></span>', you: '<span class="avt you"><svg aria-hidden="true"><use href="#i-avm"/></svg></span>' };
+  const AV = { jiknyeo: '<span class="avt jiknyeo"><svg aria-hidden="true"><use href="#i-avw"/></svg></span>', gyeonu: '<span class="avt gyeonu"><svg aria-hidden="true"><use href="#i-avm"/></svg></span>' };
 
   function renderCalendar() {
     const cal = $('#cal');
@@ -258,23 +302,24 @@
     if (cap) cap.textContent = `데이트 ${dd}`;
     $('#dday').textContent = `데이트 ${dd}`;
     $$('[data-dday]').forEach((el) => { el.textContent = dd; });
-    let html = WD.map((w) => `<div class="wd" aria-hidden="true">${w}</div>`).join('');
-    for (let i = 0; i < 28; i++) {
-      const t = start + i * DAY;
-      const off = Math.round((t - today) / DAY);
-      const p = ymd(t);
-      const cls = ['day'];
-      if (off < 0) cls.push('past');
-      if (off === 0) cls.push('today');
-      const trip = off >= TRIP[0] && off <= TRIP[1];
-      if (trip) cls.push('trip');
-      if (off === TRIP[0] || (trip && p.wd === 0)) cls.push('first');
-      if (off === TRIP[1] || (trip && p.wd === 6)) cls.push('last');
-      const evs = EVENTS[off] || [];
-      const sides = ['me', 'you'].filter((s) => evs.some((e) => e.who === s || e.who === 'both'));
-      const dots = `<span class="dots" aria-hidden="true">${sides.map((s) => `<i class="${s}"></i>`).join('')}</span>`;
-      const label = `${p.m}월 ${p.d}일${off === 0 ? ', 오늘' : ''}${trip ? ', 데이트' : ''}${evs.length ? `, 일정 ${evs.length}개` : ''}`;
-      html += `<button type="button" class="${cls.join(' ')}" data-off="${off}" aria-pressed="${off === selected}" aria-label="${label}"><span class="n">${p.d}</span>${dots}</button>`;
+    const td = ymd(today + TRIP[0] * DAY);
+    $$('[data-trip-date]').forEach((el) => { el.textContent = `${td.m}월 ${td.d}일, ${city.name}`; });
+    let html = `<div class="wds" aria-hidden="true">${WD.map((w) => `<span>${w}</span>`).join('')}</div>`;
+    const first = Math.round((start - today) / DAY);
+    for (let week = first; week < first + 28; week += 7) {
+      html += '<div class="wk">';
+      for (let off = week; off < week + 7; off++) {
+        const p = ymd(today + off * DAY);
+        const trip = off >= TRIP[0] && off <= TRIP[1];
+        const evs = EVENTS[off] || [];
+        const cls = `day${off < 0 ? ' past' : off === 0 ? ' today' : ''}`;
+        const chipsHtml = evs.slice(0, 2).map((e) => `<span class="ec ${e.who}" aria-hidden="true">${esc(e.title)}</span>`).join('');
+        const label = `${p.m}월 ${p.d}일${off === 0 ? ', 오늘' : ''}${trip ? ', 데이트' : ''}${evs.length ? `, 일정 ${evs.length}개` : ''}`;
+        html += `<button type="button" class="${cls}" data-off="${off}" aria-pressed="${off === selected}" aria-label="${label}"><span class="n">${p.d}</span>${chipsHtml}</button>`;
+      }
+      const from = Math.max(week, TRIP[0]), to = Math.min(week + 6, TRIP[1]);
+      if (from <= to) html += `<div class="trip${from === TRIP[0] ? ' s' : ''}${to === TRIP[1] ? ' e' : ''}" aria-hidden="true" style="left:${(from - week) / 7 * 100}%;width:${(to - from + 1) / 7 * 100}%">1번째 데이트<i> · ${esc(city.name)}</i></div>`;
+      html += '</div>';
     }
     cal.innerHTML = html;
     renderAgenda();
@@ -295,9 +340,9 @@
     rows += evs.map((e) => {
       const w = wall(e.inst, city.tz);
       const day = w.y === p.y && w.m === p.m && w.d === p.d ? '' : `${w.d}일 `;
-      const av = e.who === 'both' ? `<span class="avt pair">${AV.me}${AV.you}</span>` : AV[e.who];
-      const owner = e.who === 'me' ? '나' : e.who === 'you' ? '별' : '함께';
-      return `<div class="ev-row">${av}<div class="tx"><div class="tt">${esc(e.title)}</div><div class="dt">${owner}</div></div><div class="tm"><b>${plain(e.inst, SEOUL.tz)}</b><span>별 ${day}${plain(e.inst, city.tz)}</span></div></div>`;
+      const av = e.who === 'both' ? `<span class="avt pair">${AV.jiknyeo}${AV.gyeonu}</span>` : AV[e.who];
+      const owner = e.who === 'jiknyeo' ? '나' : e.who === 'gyeonu' ? '성훈' : '함께';
+      return `<div class="ev-row">${av}<div class="tx"><div class="tt">${esc(e.title)}</div><div class="dt">${owner}</div></div><div class="tm"><b>${plain(e.inst, SEOUL.tz)}</b><span>성훈 ${day}${plain(e.inst, city.tz)}</span></div></div>`;
     }).join('');
     $('#agenda').innerHTML = `${head}${rows || '<p class="empty">일정 없음</p>'}`;
   }
@@ -313,8 +358,8 @@
 
   // flight loop
   const flight = {
-    dur: 0, running: false, visible: false, t0: performance.now(),
-    path: $('#f-path'), done: $('#f-done'), plane: $('#f-plane'), status: $('#f-status'),
+    dur: 0, running: false, visible: false, seen: !('IntersectionObserver' in window), t0: performance.now(),
+    path: $('#f-path'), done: $('#f-done'), plane: $('#f-plane'), rider: $('#f-rider'), status: $('#f-status'),
     progress(now) {
       if (reduce.matches) return 0.6;
       const cycle = 16000, fly = 13000;
@@ -335,6 +380,7 @@
       const pv = this.path.getPointAtLength(Math.max(0, L * p - 1));
       const ang = Math.atan2(nx.y - pv.y, nx.x - pv.x) * 180 / Math.PI + 90;
       this.plane.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang})`);
+      this.rider.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${(ang - 90) * 0.3})`);
       this.done.style.strokeDasharray = `${L}`;
       this.done.style.strokeDashoffset = `${L * (1 - p)}`;
       const left = Math.round(this.dur * (1 - p) / 10) * 10;
@@ -351,10 +397,13 @@
       this.draw();
       requestAnimationFrame(() => this.loop());
     },
+    sprite() {
+      this.rider.innerHTML = isClassic() || !this.seen ? '' : '<image href="/assets/gyeonu/rider-jiknyeo.webp" x="-34" y="-46" width="68" height="55"/>';
+    },
     kick() { if (!this.running) this.loop(); },
   };
 
-  // nudge notifications
+  // miss-you, weather, photo notifications
   const stack = $('#stack');
   let sentOnce = false;
   const send = (kind) => {
@@ -364,16 +413,15 @@
     const n = document.createElement('div');
     n.className = 'noti';
     let body;
-    if (kind === 'nudge') body = '<b>하늘</b><p>생각나</p>';
-    else if (kind === 'photo') body = '<b>하늘</b><p>사진이 도착했어요</p>';
+    if (kind === 'miss') body = '<b>지민</b><p>보고싶어</p>';
+    else if (kind === 'photo') body = '<b>지민</b><p>사진이 도착했어요</p>';
     else {
       const umb = city.wx[0] === 'rain' || city.wx[0] === 'snow';
       const memo = city.wx[0] === 'rain' ? '우산 챙겨!' : city.wx[0] === 'snow' ? '따뜻하게 입고 나가!' : '좋은 하루 보내!';
-      const w = wall(Date.now(), city.tz);
-      const sentence = umb ? `${city.name} 오후 2–5시 ${city.wx[0] === 'snow' ? '눈 80%' : '비 61%'}` : `${city.name} ${city.wx[2]} ${city.wx[1]}°`;
-      body = `<b>하늘</b><p><span class="sub2">${umb ? '우산 알림' : '날씨 알림'}</span>\n${esc(sentence)}\n${memo}\n${w.m}월 ${w.d}일 ${plain(Date.now(), city.tz)} 예보 기준</p>`;
+      const sentence = umb ? `${city.name} ${rainText()}` : `${city.name} ${city.wx[2]} ${city.wx[1]}°`;
+      body = `<b>지민</b><p><span class="sub2">${umb ? '우산 알림' : '날씨 알림'} · ${esc(sentence)}</span>\n${memo}</p>`;
     }
-    const lead = kind === 'photo' ? '<span class="ph" aria-hidden="true"></span>' : '<img src="/assets/brand/app-icon.png" alt="" width="34" height="34">';
+    const lead = kind === 'photo' ? '<span class="ph" aria-hidden="true"></span>' : '<img src="/assets/brand/app-icon-176.webp" alt="" width="34" height="34">';
     n.innerHTML = `${lead}<div>${body}</div><span class="when">지금</span>`;
     stack.prepend(n);
     while (stack.children.length > 3) stack.lastElementChild.remove();
@@ -382,15 +430,14 @@
 
   // daily question
   const qBody = $('#q-body'), reset = $('#q-reset');
-  const AVS = { me: '<span class="avt me"><svg aria-hidden="true"><use href="#i-avw"/></svg></span>', you: '<span class="avt you"><svg aria-hidden="true"><use href="#i-avm"/></svg></span>' };
   const ANSWER_BYTES = 600;
   const ENC = new TextEncoder();
-  const PARTNER_ANSWER = '너 보러 가기';
+  const GYEONU_ANSWER = '너 보러 가기';
   const lockRow = (t) => `<div class="qlock" aria-label="잠김, ${t}"><span><svg aria-hidden="true"><use href="#i-lock"/></svg>${t}</span></div>`;
   const renderQuestion = (state = 'waitingMe', mine = '') => {
     if (!qBody) return;
     if (state === 'waitingMe') {
-      qBody.innerHTML = `<div class="qline">${AVS.you}별이 답했어요<span class="tr">오전 9:12</span></div>${lockRow('내가 답하면 보여요')}<button type="button" class="capbtn" id="q-go">답하고 별의 답 보기</button>`;
+      qBody.innerHTML = `<div class="qline">${AV.gyeonu}성훈이 답했어요<span class="tr">오전 9:12</span></div>${lockRow('내가 답하면 보여요')}<button type="button" class="capbtn" id="q-go">답하고 성훈의 답 보기</button>`;
       reset.hidden = true;
       $('#q-go').addEventListener('click', () => renderQuestion('compose'));
     } else if (state === 'compose') {
@@ -413,7 +460,7 @@
       });
       btn.addEventListener('click', () => renderQuestion('revealed', inp.value.trim()));
     } else {
-      qBody.innerHTML = `<div class="reveal-in" style="display:grid;gap:12px"><div class="qline">${AVS.me}나<span class="tr">${plain(Date.now(), SEOUL.tz)}</span></div><div class="qans">${esc(mine)}</div><div class="qline">${AVS.you}별<span class="tr">오전 9:12</span></div><div class="qans">${PARTNER_ANSWER}</div><div class="qnote">우리 문답집에 3번째로 담겼어요</div></div>`;
+      qBody.innerHTML = `<div class="reveal-in" style="display:grid;gap:10px"><div class="qa jiknyeo"><div class="qline">${AV.jiknyeo}나<span class="tr">${plain(Date.now(), SEOUL.tz)}</span></div><div class="qans mine">${esc(mine)}</div></div><div class="qa gyeonu"><div class="qline">${AV.gyeonu}성훈<span class="tr">오전 9:12</span></div><div class="qans">${GYEONU_ANSWER}</div></div><div class="qnote">우리 문답집에 3번째로 담겼어요</div></div>`;
       reset.hidden = false;
     }
   };
@@ -437,7 +484,7 @@
   onScroll();
 
   if ('IntersectionObserver' in window) {
-    document.documentElement.classList.add('js');
+    root.classList.add('rvon');
     const rv = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); rv.unobserve(en.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
@@ -454,12 +501,20 @@
     const fl = $('#flight');
     if (fl) new IntersectionObserver(([en]) => { flight.visible = en.isIntersecting; if (en.isIntersecting) flight.kick(); }).observe(fl);
 
+    const once = (el, margin, run) => {
+      if (!el) return;
+      const o = new IntersectionObserver(([en]) => { if (en.isIntersecting) { o.disconnect(); run(); } }, { rootMargin: margin });
+      o.observe(el);
+    };
+    once($('#hcw'), '400px', () => { wxNear = true; renderWeatherCard(); });
+    once(fl, '400px', () => { flight.seen = true; flight.sprite(); });
+
     const sendSec = $('#send');
     if (sendSec) {
       const o = new IntersectionObserver(([en]) => {
         if (!en.isIntersecting) return;
         o.disconnect();
-        if (!reduce.matches) setTimeout(() => { if (!sentOnce) send('nudge'); }, 900);
+        if (!reduce.matches) setTimeout(() => { if (!sentOnce) send('miss'); }, 900);
       }, { threshold: 0.4 });
       o.observe(sendSec);
     }
@@ -471,6 +526,38 @@
   const onReduce = () => { flight.draw(); flight.kick(); };
   if (reduce.addEventListener) reduce.addEventListener('change', onReduce);
 
+  // home card
+  const hcw = $('#hcw');
+  $$('.pg button').forEach((b) => b.addEventListener('click', () => {
+    hcw.dataset.card = b.dataset.card;
+    $$('.pg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+
+  // theme
+  const themeButtons = $$('[data-set-theme]');
+  const syncTheme = () => {
+    themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === root.dataset.theme)));
+    flight.sprite();
+    loadGlobe();
+    tick(true);
+  };
+  themeButtons.forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.setTheme === root.dataset.theme) return;
+    // 두 테마는 섹션 높이가 달라서, 보고 있던 섹션 안의 같은 비율 위치로 맞춰요
+    const line = 60;
+    const at = $$('main > section').find((s) => s.getBoundingClientRect().bottom > line);
+    const box = at && at.getBoundingClientRect();
+    const ratio = box ? (line - box.top) / box.height : 0;
+    const keep = window.scrollY > 8 && at;
+    window.ojakgyoTheme(b.dataset.setTheme, true);
+    syncTheme();
+    if (keep) {
+      const now = at.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + now.top + ratio * now.height - line, behavior: 'instant' });
+    }
+  }));
+
+  syncTheme();
   renderCity();
   setInterval(() => tick(false), 1000);
 })();

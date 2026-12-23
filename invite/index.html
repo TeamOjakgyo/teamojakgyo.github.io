@@ -20,6 +20,7 @@
   body {
     margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere;
     display: flex; justify-content: center; padding: 48px 20px calc(24px + env(safe-area-inset-bottom));
   }
   main { width: 100%; max-width: 420px; text-align: center; }
@@ -34,9 +35,26 @@
     width: 100%; min-height: 50px; border: 0; border-radius: 12px; font-size: 17px; font-weight: 600;
     background: var(--accent); color: #fff; cursor: pointer;
   }
-  .status { min-height: 20px; margin: 12px 0 0; font-size: 14px; }
-  .install h2 { font-size: 17px; margin: 0 0 8px; }
-  .install p { margin: 0; }
+  .card p { margin: 0; }
+  .code-card { padding-bottom: 8px; }
+  .code-card .expiry { margin: 12px 0 0; font-size: 13px; }
+  .status { min-height: 20px; margin: 8px 0 0; font-size: 14px; line-height: 20px; }
+  .install h2 { font-size: 17px; margin: 0 0 16px; }
+  .steps { list-style: none; margin: 0; padding: 0; text-align: left; }
+  .steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
+  .steps li + li { margin-top: 20px; }
+  .num {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--bg); color: var(--fg);
+    font-size: 13px; font-weight: 700; line-height: 24px; text-align: center;
+  }
+  .steps b { display: block; font-size: 16px; line-height: 24px; }
+  .steps li p { margin: 2px 0 0; }
+  .steps .store { margin-top: 10px; }
+  .store {
+    display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px;
+    background: var(--fg); color: var(--bg); font-size: 17px; font-weight: 600; text-decoration: none;
+  }
+  .soon { display: block; margin-top: 10px; text-align: center; color: var(--sub); font-size: 14px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -46,9 +64,10 @@
 
   <section id="valid" hidden>
     <p>앱에서 <b>초대 코드 입력</b>에 아래 코드를 넣어 주세요.</p>
-    <div class="card">
+    <div class="card code-card">
       <div class="code" id="code" aria-live="polite"></div>
       <button type="button" id="copy">코드 복사</button>
+      <p class="expiry">초대 코드는 만든 뒤 24시간 동안 쓸 수 있어요.</p>
       <div class="status" id="status" role="status"></div>
     </div>
   </section>
@@ -61,7 +80,23 @@
 
   <section class="card install">
     <h2>아직 앱이 없나요?</h2>
-    <p id="install">앱을 설치한 뒤 이 링크를 다시 열거나, 코드를 직접 입력해 주세요. (설치 링크 준비 중)</p>
+    <ol class="steps" role="list">
+      <li>
+        <span class="num" aria-hidden="true">1</span>
+        <div>
+          <b>앱 받기</b>
+          <a class="store" href="https://apps.apple.com/kr/app/id6843871669" rel="noopener noreferrer">App Store에서 받기</a>
+          <span class="soon">Android 준비 중</span>
+        </div>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">2</span>
+        <div>
+          <b>설치한 뒤 연결하기</b>
+          <p id="after-install">받은 초대 링크를 다시 열거나, 앱에서 초대 코드를 입력해 주세요.</p>
+        </div>
+      </li>
+    </ol>
   </section>
 </main>
 <script>
@@ -74,6 +109,7 @@
     }
     document.getElementById("valid").hidden = false;
     document.getElementById("code").textContent = code;
+    document.getElementById("after-install").textContent = "이 링크를 다시 열거나, 앱에서 위 코드를 입력해 주세요.";
     var status = document.getElementById("status");
 
     function fallbackCopy() {

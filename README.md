@@ -12,13 +12,22 @@
 | `.well-known/apple-app-site-association` | iOS Universal Link. `/invite*`, `/auth/confirm*` 경로를 앱이 열어요. 확장자 없음 |
 | `.well-known/assetlinks.json` | Android App Links 자리표시 (지금은 `[]`). Android 앱 패키지명·서명 SHA-256이 정해지면 채워요 |
 | `auth/confirm/index.html` | 가입 확인 메일 링크(`/auth/confirm?token_hash=...&type=signup`)가 앱으로 안 열릴 때 보이는 페이지. 앱에서 열거나 메일의 6자리 코드를 입력하라는 안내만. 토큰 검증·표시·외부 전송·외부 스크립트 없음 |
-| `invite/index.html` | 앱이 없거나 링크가 앱으로 안 열릴 때 보이는 페이지. `code`를 크게 보여주고 복사 버튼, 설치 안내 자리. 외부 스크립트·추적 없음 |
-| `index.html` | `myojakgyo.com` 첫 페이지(앱 소개). 스크립트가 만들지 않고 손으로 고쳐요. 스크립트는 `assets/home.js` |
+| `invite/index.html` | 앱이 없거나 링크가 앱으로 안 열릴 때 보이는 페이지. `code`를 크게 보여주고 복사 버튼, 설치 순서(App Store 버튼 → 링크 다시 열기·코드 입력). `no-referrer`라 코드가 App Store로 넘어가지 않아요. 외부 스크립트·추적 없음 |
+| `index.html` | `myojakgyo.com` 첫 페이지(앱 소개). 스크립트가 만들지 않고 손으로 고쳐요. 스크립트는 `assets/home.js`. 테마 두 개 (아래 "첫 페이지 테마") |
+| `assets/gyeonu/`, `assets/screens/{gyeonu,classic}/` | 견우와 직녀 테마 그림(webp), 테마별 앱 화면(600×1304 webp). 두 폴더의 앱 화면은 번호가 같으면 같은 화면이에요 |
+| `assets/fonts/`, `scripts/build_home_fonts.py` | 견우와 직녀 테마 글꼴. 첫 페이지에 나오는 글자만 남긴 woff2 + OFL 라이선스. 문구를 바꾸면 `python3 scripts/build_home_fonts.py --fonts <글꼴 폴더>`로 다시 만들어요 |
+| `assets/brand/app-icon.png`, `assets/brand/app-icon-176.webp`, `assets/logo.png`, `assets/og.png`, `favicon.*`, `apple-touch-icon.png`, `icon-*.png` | 앱 아이콘·로고. 밖에서도 쓰니 경로를 바꾸지 않아요. `favicon.svg`는 PNG를 감싼 파일이에요. 페이지 안 로고는 `app-icon-176.webp` + "오작교" 글자이고, `assets/logo.png`는 밖에서 쓰는 곳을 위해 남긴 파일이에요 |
 | `privacy/`, `terms/`, `community-policy/` | 개인정보 처리방침·이용약관·커뮤니티 운영정책 현재판 (`/privacy` 등) + 시행일별 판 (`/privacy/2026-12-14/` 등) |
 | `support/index.html` | 고객지원 (`/support`). 문의, 계정 삭제(`#delete-account`, Play Console 계정 삭제 URL), 자료 저장, 글 삭제·권리 침해·아동 안전 신고 안내 |
 | `legal/` | 위 페이지와 앱 약관의 원본 (아래 "약관 페이지") |
 | `scripts/build_legal_pages.py` | `legal/` 원본으로 위 페이지와 앱 약관을 만드는 스크립트 |
 | `scripts/build_globe_cards.py`, `assets/globe/` | 첫 페이지 오작교 카드 지구본을 도시마다 미리 그리는 스크립트와 결과(webp + 핀 위치 `cards.json`). 앱 `globe-land-50m.txt`(Natural Earth 50m, public domain)와 앱 투영 수식을 그대로 옮김. `python3 scripts/build_globe_cards.py --land <ojakgyo-ios>/Ojakgyo/Resources/globe-land-50m.txt [--out DIR]` (quality 기본 90, `--out` 기본 `assets/globe`) |
+
+## 첫 페이지 테마
+
+- `<html data-theme="gyeonu|classic">`. 기본은 `gyeonu`(견우와 직녀)이고 JS가 꺼져 있어도 같아요. 라이트·다크는 기기 설정을 따라요.
+- 고른 값은 localStorage `ojakgyo-theme`에 저장하고, 깜빡이지 않게 `<head>` 스크립트가 먼저 적용해요. 저장이 막혀 있으면 그 화면에서만 바뀌어요.
+- 한쪽 테마에만 보이는 요소는 `.g-only`(견우와 직녀)·`.c-only`(클래식). 그 안의 그림은 `loading="lazy"`로 둬야 안 쓰는 테마 그림을 받지 않아요.
 
 ## 약관 페이지
 
