@@ -39,9 +39,10 @@
 | --- | --- |
 | `terms.md` | 이용약관 |
 | `privacy.md` | 개인정보 처리방침 |
-| `consent.md` | 가입 동의 문안 (`## ①` 개인정보 수집·이용, `## ②` 커플 상대 제공, `## ②-2` 성별) + `## ③` 커뮤니티 운영정책 |
+| `consent.md` | 가입 동의 문안(`## ①` 개인정보 수집·이용, `## ②` 커플 상대 제공, `## ②-2` 성별), 가입 프로필이나 개인 정보에서 선택하는 `## ②-3` 내 생일 공유 동의, `## ③` 커뮤니티 운영정책 |
 | `support.md` | 고객지원 페이지 (안내용, 법적 효력 없음, 해요체) |
-| `values.json` | 여러 문서에 반복되는 값 (문의 이메일, 사이트 주소, 운영자 표기, 만 14세, 유예 30일, 처리 기한 10일, 공지 7일·30일, 임시조치·이의 제기 30일) |
+| `values.json` | 여러 문서에 반복되는 값 (문의 이메일, 사이트 주소, 운영자 표기, 만 14세, 유예 30일, 처리 기한 10일, 공지 7일·30일(지난 판에서만 씀), 임시조치·이의 제기 30일) |
+| `changes/<문서>-<YYYY-MM-DD>.md` | 그 시행일 판의 개정 공지문과 변경 전후 비교표. `/privacy/<시행일>/changes/`로 나가고 현재판 버전 기록의 `변경 내용`에서 열려요 |
 | `archive/<문서>-<YYYY-MM-DD>.md` | 지난 버전 원본. `<문서>`는 `terms`·`privacy`·`community-policy` |
 
 - 원본에서는 `values.json`의 값을 `{{email}}`처럼 씀. 없는 이름을 쓰거나 `{{`·`}}`가 남으면 스크립트가 멈춰요.
@@ -51,12 +52,17 @@
 
 ### 만들기 (레포 루트에서)
 
+앱 동의서를 검토할 때는 웹과 앱 출력을 모두 임시 폴더로 지정해요.
+
 ```sh
-python3 scripts/build_legal_pages.py --app-out <ojakgyo-ios>/Ojakgyo/Resources/Legal
+legal_output="$(mktemp -d)"
+mkdir "$legal_output/app" "$legal_output/web"
+python3 scripts/build_legal_pages.py --app-out "$legal_output/app" --web-out "$legal_output/web"
+python3 -B -m unittest discover -s scripts -p 'test_build_legal_pages.py'
 ```
 
-- 원본 폴더 기본값은 `legal/`. 다른 폴더를 쓰려면 첫 인자로, 웹 출력 위치를 바꾸려면 `--web-out <dir>` (확인용).
-- `--app-out`을 주면 앱용 md 6개(`legal-terms`, `legal-privacy-policy`, `legal-privacy-collection`, `legal-partner`, `legal-gender`, `legal-community-policy`, 현재판만)를 iOS 폴더에 같이 써요.
+- 원본 폴더 기본값은 `legal/`이에요. 다른 경로는 첫 인자로 지정해요. 웹 페이지를 실제로 갱신할 때는 `python3 scripts/build_legal_pages.py`를 실행해요. `--web-out`을 생략하면 저장소의 페이지 파일을 덮어써요.
+- `--app-out` 경로에는 문서 7개가 생성돼요. iOS의 `Ojakgyo/Resources/Legal/`에는 동의서 4개(`legal-privacy-collection.md`, `legal-partner.md`, `legal-gender.md`, `legal-birthday-sharing.md`) 중 바뀐 파일만 옮겨요. 이용약관·개인정보 처리방침·커뮤니티 운영정책 전문은 웹에서 열어요.
 - 끝에 `[확인 필요]`·`[시행일]` 자리표시가 몇 개 남았는지 페이지별로 찍어줘요. 웹에서는 노란 표시(`mark.ph`)로 보여요.
 
 ### 버전 (시행일)
@@ -66,8 +72,10 @@ python3 scripts/build_legal_pages.py --app-out <ojakgyo-ios>/Ojakgyo/Resources/L
 - 문서를 바꿔 새 시행일로 낼 때: 지금 원본을 `legal/archive/<문서>-<지금 시행일>.md`로 복사한 뒤 원본을 고치고 부칙 날짜를 새 시행일로 바꿔서 다시 만들어요. 지난 판 페이지에는 "지난 버전이에요" 안내와 적용 기간이 붙어요. 운영정책 archive는 `consent.md` 통째로 둬도 돼요 (`③`만 써요). 파일 이름 날짜와 부칙 날짜가 다르거나, archive 판이 현재판보다 새로우면 스크립트가 멈춰요.
 - 새 판을 고치는 동안 부칙은 `[시행일 미정]`으로 둘 수 있어요. 그동안 새 판은 `/terms/`에만 나가고(날짜 폴더 없음), 지난 판 페이지는 "지금 적용 중인 버전"으로 보여요.
 - 새 판 시행일이 아직 안 왔으면 `/terms`·`/privacy` 맨 위에 "이 약관은 ○년 ○월 ○일부터 시행합니다. 그 전까지는 이전 약관이 적용됩니다" 줄이 붙고, 지난 판 페이지는 "지금 적용 중인 버전"이에요. 시행일(KST)이 지나면 페이지 안 짧은 스크립트가 그 줄을 숨기고 지난 판을 "지난 버전"으로 바꿔요 (다시 만들거나 커밋하지 않아도 돼요).
-- 지난 판 원본은 지우지 않아요 (처리방침 11절 "이전 처리방침과 버전별 적용 기간은 myojakgyo.com/privacy에서 볼 수 있다").
-- 시행일은 2026-12-14(출시일)로 확정했어요 (출시 전 수정은 archive 없이 날짜만 바꾸고, 원본이 없어진 옛 날짜 폴더는 스크립트 경고를 보고 지움). 법률 상담 뒤 `[확인 필요]`를 채우고 다시 만들어요.
+- 지난 판 원본은 지우지 않아요 (처리방침 11절 "이전 방침과 각 적용 기간은 같은 웹페이지에서 볼 수 있다").
+- 이용약관·커뮤니티 운영정책 2026-12-14판은 기존 회원에게 새 약관이 개별 적용될 때까지 쓰여서 끝 날짜를 표시하지 않아요 (스크립트의 `KEPT_UNTIL_NOTIFIED`).
+- 예고만 하고 시행하지 않은 판은 archive에 두지 않고 스크립트의 `WITHDRAWN`에 날짜를 적어요. 버전 기록에는 안 나오고, 앱이 공지의 시행일로 여는 옛 주소(`/terms/2027-01-22/` 등)는 현재판으로 이동해요.
+- 지금 시행일은 이용약관·처리방침·커뮤니티 운영정책 모두 2026-12-30예요. 원본이 없어진 옛 날짜 폴더는 스크립트 경고를 보고 지워요.
 - 앱 약관 문서 버전은 서버 약관 버전과 같이 올려요 (`ojakgyo-ios` `TermsDocumentVersions.shown`, 서버 `private.terms_versions()`).
 
 ## 도메인·DNS
