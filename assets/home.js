@@ -484,7 +484,7 @@
   // bucket list
   $$('.todo').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
 
-  // header, dock, reveal, visibility
+  // header, reveal, visibility
   const top = $('#top');
   const onScroll = () => top && top.classList.toggle('scrolled', window.scrollY > 8);
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -497,13 +497,6 @@
     }, { rootMargin: '0px 0px -8% 0px' });
     $$('.rv').forEach((el) => rv.observe(el));
 
-    const dock = $('#dock');
-    const ctaSeen = new Set();
-    const ctaObs = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) ctaSeen.add(en.target); else ctaSeen.delete(en.target); });
-      if (dock) dock.classList.toggle('hide', ctaSeen.size > 0);
-    });
-    ['#hero-cta', '#end-cta'].forEach((s) => { const el = $(s); if (el) ctaObs.observe(el); });
 
     const fl = $('#flight');
     if (fl) new IntersectionObserver(([en]) => { flight.visible = en.isIntersecting; if (en.isIntersecting) flight.kick(); }).observe(fl);
