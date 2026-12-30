@@ -2,10 +2,10 @@
 """Build the legal web pages (and optionally the app bundle .md files) from legal/.
 
 usage: python3 scripts/build_legal_pages.py [legal_dir] [--app-out <dir>] [--web-out <dir>]
-  legal_dir:  terms.md, privacy.md, consent.md, support.md, values.json, archive/ (default: <repo>/legal)
-  --app-out:  also write legal-*.md (current versions) for the iOS bundle (Resources/Legal)
+  legal_dir:  terms.md, privacy.md, consent.md, support.md, values.json, archive/, changes/ (default: <repo>/legal)
+  --app-out:  also write legal-*.md to an existing directory (only the four consent forms go in the iOS bundle)
   --web-out:  where to write the pages (default: repo root)
-Writes terms/, privacy/, community-policy/ (current + /<YYYY-MM-DD>/ per version) and support/.
+Writes terms/, privacy/, community-policy/ (current + /<YYYY-MM-DD>/ per version, with changes/ under it) and support/.
 """
 import datetime
 import html
@@ -19,6 +19,13 @@ ROOT = Path(__file__).resolve().parent.parent
 PLACEHOLDER = re.compile(r'\[(시행일|확인 필요[^\]]*)\]')
 VAR = re.compile(r'\{\{\s*([a-z_]+)\s*\}\}')
 ANCHOR = re.compile(r'\s*\{#([a-z0-9-]+)\}\s*$')
+CONSENT_FILES = {
+    '①': 'legal-privacy-collection.md',
+    '②': 'legal-partner.md',
+    '②-2': 'legal-gender.md',
+    '②-3': 'legal-birthday-sharing.md',
+    '③': 'legal-community-policy.md',
+}
 
 
 def fill(text, values, name):
@@ -51,9 +58,14 @@ def clean(lines):
 def consent_sections(lines):
     sections, current = {}, None
     for l in lines:
-        m = re.match(r'^## (①|②-2|②|③) ', l)
-        if m:
-            current = m.group(1)
+        # Never append a new optional consent to the preceding form.
+        if re.match(r'^\s*##(?!#)', l):
+            parts = l.split(maxsplit=2)
+            if len(parts) != 3 or parts[0] != '##' or parts[1] not in CONSENT_FILES:
+                sys.exit(f'consent.md: unknown section {l!r}')
+            current = parts[1]
+            if current in sections:
+                sys.exit(f'consent.md: duplicate section {current}')
             sections[current] = []
             continue
         if current:
@@ -76,14 +88,16 @@ def read_source(path, values):
 def split_documents(src, values):
     read = lambda n: read_source(src / n, values)
     consent = consent_sections(read('consent.md'))
-    return {
+    docs = {
         'legal-terms.md': clean(read('terms.md')),
         'legal-privacy-policy.md': clean(read('privacy.md')),
-        'legal-privacy-collection.md': clean(consent['①']),
-        'legal-partner.md': clean(consent['②']),
-        'legal-gender.md': clean(consent['②-2']),
-        'legal-community-policy.md': clean(consent['③']),
     }
+    for key, filename in CONSENT_FILES.items():
+        body = clean(consent.get(key, []))
+        if not body.strip():
+            sys.exit(f'consent.md: missing or empty section {key}')
+        docs[filename] = body
+    return docs
 
 
 # ---------- markdown -> html (only the subset the drafts use) ----------
@@ -308,7 +322,19 @@ DATE_SWITCH = """<script>
 """
 
 
-def page(title, body, values, home=False):
+# Comparison tables must fit a phone without sideways scrolling.
+CHANGES_STYLE = '''
+  th, td, td:last-child, th:last-child { min-width: 0; }
+  @media (max-width: 600px) {
+    table { table-layout: fixed; font-size: 13px; }
+    th, td { padding: 8px; }
+    col { width: 39% !important; }
+    col:first-child { width: 22% !important; }
+  }
+'''
+
+
+def page(title, body, values, extra_style=''):
     nav = '<header class="site"><a href="/"><img src="/assets/brand/app-icon-176.webp" width="40" height="40" alt="">오작교</a></header>\n'
     foot_links = ' · '.join(f'<a href="{p}">{t}</a>' for p, t in PAGES)
     return f"""<!doctype html>
@@ -323,7 +349,7 @@ def page(title, body, values, home=False):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <title>{html.escape(title)}</title>
-<style>{STYLE}</style>
+<style>{STYLE}{extra_style}</style>
 </head>
 <body>
 <main>
@@ -335,10 +361,10 @@ def page(title, body, values, home=False):
 """
 
 
-def legal_page(title, md, values, toc=False, before='', after=''):
+def legal_page(title, md, values, toc=False, before='', after='', extra_style=''):
     nav = toc_html(md) if toc else ''
     body = f'<h1>{title}</h1>\n{before}{nav}<article>\n{to_html(md)}\n</article>{after}'
-    return page(f'{title} - 오작교', body, values)
+    return page(f'{title} - 오작교', body, values, extra_style)
 
 
 # ---------- versions ----------
@@ -350,6 +376,8 @@ DOCS = [
     ('community-policy', '커뮤니티 운영정책', 'legal-community-policy.md', False, '운영정책'),
 ]
 UNDATED = '[시행일 미정]'
+# Announced but withdrawn before taking effect. The app builds /terms/<date>/ from a notice's date, so the old URL must not 404.
+WITHDRAWN = {'privacy': ['2027-01-22'], 'terms': ['2027-01-22']}
 KST = datetime.timezone(datetime.timedelta(hours=9))
 EFFECTIVE = re.compile(r'(\d{4})년 (\d{1,2})월 (\d{1,2})일부터 시행')
 
@@ -397,10 +425,16 @@ def archive_versions(src, slug, values):
     return out
 
 
-def period(versions, i, today):
+def kept_until_notified(slug, date):
+    return date is not None and (slug, date.isoformat()) in KEPT_UNTIL_NOTIFIED
+
+
+def period(slug, versions, i, today):
     start = versions[i][0]
     if start is None:
         return '시행일 미정'
+    if kept_until_notified(slug, start):
+        return f'{korean(start)}부터 새 약관이 개별 적용될 때까지'
     if i + 1 == len(versions):
         return f'{korean(start)}부터 ' + ('(현재)' if today >= start else by_date(start, '(시행 예정)', '(현재)', today))
     following = versions[i + 1][0]
@@ -414,14 +448,17 @@ def version_path(slug, versions, i):
     return f'/{slug}/' if date is None else f'/{slug}/{date.isoformat()}/'
 
 
-def versions_html(slug, versions, shown, today):
+def versions_html(slug, versions, shown, today, changes):
     items = []
     for i in reversed(range(len(versions))):
         date = versions[i][0]
         label = '새 버전' if date is None else f'{korean(date)} 시행'
         if i == shown:
             label = f'<strong>{label}</strong>'
-        items.append(f'<li><a href="{version_path(slug, versions, i)}">{label}</a> · {period(versions, i, today)}</li>')
+        link = ''
+        if shown + 1 == len(versions) and date in changes:
+            link = f' · <a href="{version_path(slug, versions, i)}changes/">변경 내용</a>'
+        items.append(f'<li><a href="{version_path(slug, versions, i)}">{label}</a> · {period(slug, versions, i, today)}{link}</li>')
     return ('\n<section class="versions">\n<h2 id="versions">버전 기록</h2>\n<ul>\n'
             + '\n'.join(items) + '\n</ul>\n</section>')
 
@@ -439,13 +476,27 @@ def upcoming_notice(slug, noun, versions, today):
 def archived_notice(slug, versions, i, today):
     following = versions[i + 1][0]
     current = f'<a href="/{slug}">새 버전 보기</a>'
-    applies = f'적용 기간: {period(versions, i, today)}.'
+    applies = f'적용 기간: {period(slug, versions, i, today)}.'
     if following is None:
         return f'<p class="notice">지금 적용 중인 버전이에요. {applies} {current}</p>\n'
+    if kept_until_notified(slug, versions[i][0]):
+        applies = '이 약관으로 가입한 회원에게는 새 약관이 개별 적용될 때까지 적용돼요.'
     past = f'지난 버전이에요. {applies} <a href="/{slug}">현재 버전 보기</a>'
     if i + 2 == len(versions):
         return f'<p class="notice">' + by_date(following, f'지금 적용 중인 버전이에요. {applies} {current}', past, today) + '</p>\n'
     return f'<p class="notice">{past}</p>\n'
+
+
+def change_notes(src, slug, dates, values):
+    """changes/<slug>-YYYY-MM-DD.md (notice + before/after table) -> {date: (title, md)}."""
+    out = {}
+    for path in sorted((src / 'changes').glob(f'{slug}-*.md')):
+        date = next((d for d in dates if path.name == f'{slug}-{d.isoformat()}.md'), None)
+        if date is None:
+            sys.exit(f'{path.name}: no {slug} version with this date')
+        lines = read_source(path, values)
+        out[date] = (next(l[2:].strip() for l in lines if l.startswith('# ')), clean(lines))
+    return out
 
 
 def legal_pages(src, docs, values, today):
@@ -456,14 +507,50 @@ def legal_pages(src, docs, values, today):
         dates = [d for d, _ in versions if d is not None]
         if len(set(dates)) != len(dates) or dates != sorted(dates) or (versions[-1][0] is None and len(versions) == 1):
             sys.exit(f'{slug}: archive versions must be older than the current version ({versions[-1][0]})')
+        changes = change_notes(src, slug, dates, values)
+        for date, (change_title, md) in changes.items():
+            pages[f'{slug}/{date.isoformat()}/changes/index.html'] = legal_page(change_title, md, values, extra_style=CHANGES_STYLE)
         for i, (date, md) in enumerate(versions):
             latest = i + 1 == len(versions)
             before = upcoming_notice(slug, noun, versions, today) if latest else archived_notice(slug, versions, i, today)
-            text = legal_page(title, md, values, toc=toc, before=before, after=versions_html(slug, versions, i, today))
+            text = legal_page(title, md, values, toc=toc, before=before, after=versions_html(slug, versions, i, today, changes))
             if date is not None:
                 pages[f'{slug}/{date.isoformat()}/index.html'] = text
             if latest:
                 pages[f'{slug}/index.html'] = text
+    return pages
+
+
+# Members who joined under this version keep it until the new terms apply to each of them, so it has no single end date.
+# The community policy is part of the terms and follows the same date.
+KEPT_UNTIL_NOTIFIED = {('terms', '2026-12-14'), ('community-policy', '2026-12-14')}
+
+
+def redirect_page(slug, title):
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="refresh" content="0; url=/{slug}/">
+<link rel="canonical" href="/{slug}/">
+<title>{title} - 오작교</title>
+</head>
+<body><a href="/{slug}/">현재 버전 보기</a></body>
+</html>
+"""
+
+
+def withdrawn_pages(targets):
+    pages = {}
+    for slug, title, *_ in DOCS:
+        for date in WITHDRAWN.get(slug, []):
+            rel = f'{slug}/{date}/index.html'
+            if rel in targets:
+                sys.exit(f'{rel}: withdrawn date is published again. Remove it from WITHDRAWN')
+            pages[rel] = redirect_page(slug, title)
     return pages
 
 
@@ -488,6 +575,7 @@ def main():
     values = json.loads((src / 'values.json').read_text(encoding='utf-8'))
     docs = split_documents(src, values)
     targets = legal_pages(src, docs, values, datetime.datetime.now(KST).date())
+    targets.update(withdrawn_pages(targets))
     targets['support/index.html'] = support_page(src, values)
     ids = {}
     for rel, text in targets.items():
