@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>오작교 로그인</title>
+<style>
+  :root { --fg: #1c1c1e; --sub: #6e6e73; --bg: #f2f2f7; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #f2f2f7; --sub: #a1a1a6; --bg: #000000; --card: #1c1c1e; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere;
+    display: flex; justify-content: center; padding: 48px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: var(--sub); font-size: 15px; line-height: 1.5; margin: 0 0 20px; }
+  .card { background: var(--card); border-radius: 16px; padding: 24px 16px; }
+  .card p { margin: 0; }
+  .store {
+    display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px;
+    background: var(--fg); color: var(--bg); font-size: 17px; font-weight: 600; text-decoration: none;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="answer" hidden>
+    <h1>앱으로 돌아가서 마무리해요</h1>
+    <p>앱이 바로 열리지 않으면 아래 버튼을 눌러 주세요.</p>
+    <a class="store" id="open">오작교로 돌아가기</a>
+  </section>
+
+  <section id="empty" hidden>
+    <h1>오작교 로그인</h1>
+    <div class="card">
+      <p>오작교 Android 앱에서 Apple로 로그인할 때 쓰는 페이지예요. 앱에서 다시 시도해 주세요.</p>
+    </div>
+  </section>
+</main>
+<script>
+  // Apple이 주소 뒤(#)에 붙여 준 로그인 결과를 앱에 넘겨요. 결과를 저장하거나 다른 곳으로 보내지 않아요
+  (function () {
+    var result = new URLSearchParams(window.location.hash.slice(1));
+    history.replaceState(null, "", window.location.pathname);
+    if (!result.get("state")) {
+      document.getElementById("empty").hidden = false;
+      return;
+    }
+    var query = new URLSearchParams();
+    ["state", "id_token", "error"].forEach(function (name) {
+      if (result.get(name)) query.set(name, result.get(name));
+    });
+    var link = "intent://apple-login?" + query + "#Intent;scheme=ojakgyo;package=com.ojakgyo.app;end";
+    document.getElementById("open").href = link;
+    document.getElementById("answer").hidden = false;
+    if (/Android/i.test(navigator.userAgent)) window.location.href = link;
+  })();
+</script>
+</body>
+</html>

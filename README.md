@@ -12,6 +12,7 @@
 | `.well-known/apple-app-site-association` | iOS Universal Link. `/invite*`, `/auth/confirm*` 경로를 앱이 열어요. 확장자 없음 |
 | `.well-known/assetlinks.json` | Android App Links 자리표시 (지금은 `[]`). Android 앱 패키지명·서명 SHA-256이 정해지면 채워요 |
 | `auth/confirm/index.html` | 가입 확인 메일 링크(`/auth/confirm?token_hash=...&type=signup`)가 앱으로 안 열릴 때 보이는 페이지. 앱에서 열거나 메일의 6자리 코드를 입력하라는 안내만. 토큰 검증·표시·외부 전송·외부 스크립트 없음 |
+| `auth/apple/index.html` | Android 앱의 Apple 로그인이 끝나고 앱으로 돌아가는 페이지. Android에는 Apple 로그인 SDK가 없어서 브라우저로 로그인하고, Apple이 이 주소(Services ID의 Return URL `https://myojakgyo.com/auth/apple/`) 뒤 `#`에 결과를 붙여 보내요. 결과를 앱 링크(`intent://`)로 넘기고 주소에서 지워요. 저장·외부 전송·외부 스크립트 없음 (CSP로 막아 둠). iOS 앱은 쓰지 않아요 |
 | `invite/index.html` | 앱이 없거나 링크가 앱으로 안 열릴 때 보이는 페이지. `code`를 크게 보여주고 복사 버튼, 설치 순서(App Store·Android 베타 신청 버튼 → 링크 다시 열기·코드 입력). `no-referrer`라 코드가 App Store나 신청 폼으로 넘어가지 않아요. 외부 스크립트·추적 없음 |
 | `index.html` | `myojakgyo.com` 첫 페이지(앱 소개). 스크립트가 만들지 않고 손으로 고쳐요. 스크립트는 `assets/home.js`. 테마 두 개 (아래 "첫 페이지 테마") |
 | `assets/gyeonu/`, `assets/screens/{gyeonu,classic}/` | 견우와 직녀 테마 그림(webp), 테마별 앱 화면(600×1304 webp). 두 폴더의 앱 화면은 번호가 같으면 같은 화면이에요 |
