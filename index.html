@@ -160,8 +160,7 @@ button { font: inherit; color: inherit; }
 /* buttons */
 .store { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px;
   border-radius: 999px; background: var(--btn); color: var(--btn-fg); text-decoration: none; font-weight: 700; font-size: 17px; white-space: nowrap; }
-.store.sm { min-height: 42px; padding: 0 18px; font-size: 15px; }
-[data-theme="gyeonu"] :is(.top, .hero, .end) .store { background: #fff; color: #24345A; }
+[data-theme="gyeonu"] :is(.hero, .end) .store { background: #fff; color: #24345A; }
 
 /* hero */
 .hero { position: relative; padding: 56px 0 40px; }
@@ -583,14 +582,6 @@ section.f { padding: 64px 0; }
 .end p { color: var(--sub); margin: 0 0 24px; } [data-theme="gyeonu"] .end p { color: #E3ECF7; }
 .end .ctas { justify-content: center; }
 footer { border-top: 1px solid var(--line); padding: 24px 0 calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--sub); line-height: 1.8; }
-.dock { display: none; }
-@media (max-width: 759px) {
-  .top .store { display: none; }
-  .dock { display: flex; position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); transition: transform .3s, opacity .3s, visibility .3s; }
-  .dock .store { width: 100%; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
-  .dock.hide { transform: translateY(140%); opacity: 0; visibility: hidden; }
-  footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-}
 
 /* reveal */
 .rvon .rv { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
@@ -598,7 +589,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 calc(28px + env(safe
 @media (prefers-reduced-motion: reduce) {
   .rvon .rv { opacity: 1; transform: none; transition: none; }
   .noti, .reveal-in, .scene .m { animation: none; }
-  .faq summary::after, .dock, .pg i { transition: none; }
+  .faq summary::after, .pg i { transition: none; }
 }
 </style>
 </head>
@@ -636,7 +627,6 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 calc(28px + env(safe
       <button type="button" data-set-theme="gyeonu" aria-pressed="true">견우와 직녀</button>
       <button type="button" data-set-theme="classic" aria-pressed="false">클래식</button>
     </div>
-    <a class="store sm" href="https://apps.apple.com/kr/app/id6843871669">App Store에서 받기</a>
   </div>
 </header>
 
@@ -1028,8 +1018,6 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 calc(28px + env(safe
 <footer>
   <div class="wrap"><a href="/privacy">개인정보 처리방침</a> · <a href="/terms">이용약관</a> · <a href="/community-policy">커뮤니티 운영정책</a> · <a href="/support">고객지원</a><br>오작교 운영자 · <a href="mailto:support@myojakgyo.com">support@myojakgyo.com</a></div>
 </footer>
-
-<div class="dock" id="dock"><a class="store" href="https://apps.apple.com/kr/app/id6843871669">App Store에서 받기</a></div>
 
 <script src="/assets/home.js" defer></script>
 </body>
